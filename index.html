@@ -193,6 +193,7 @@ section{padding:clamp(48px,9vw,84px) 0;}
 .event-card .num{font-family:'IBM Plex Mono'; font-size:11px; color:var(--gold-bright); margin-bottom:10px; display:block;}
 .event-card h4{font-size:17px; color:#fff; margin-bottom:8px;}
 .event-card p{font-size:13px; color:#AEBBCC; margin-bottom:14px;}
+.event-card .fee{font-family:'Space Grotesk'; font-weight:600; font-size:13px; color:var(--gold-bright); margin-bottom:10px; display:block;}
 .event-card .more{font-family:'IBM Plex Mono'; font-size:11px; color:var(--gold-bright); text-transform:uppercase; letter-spacing:0.05em;}
 
 /* ---------- Info strip ---------- */
@@ -253,8 +254,8 @@ footer{background:var(--ink); color:#94A5BB; padding:36px 0; border-top:1px soli
   border-radius:2px; border-top:5px solid var(--copper); position:relative;
 }
 .modal-head{padding:26px 30px 16px; border-bottom:1px solid #E7E1D3;}
-.modal-close{position:absolute; top:16px; right:16px; background:none; border:1px solid #D8D0BC; color:var(--text-mute); width:32px; height:32px; border-radius:50%; font-size:16px; line-height:1;}
-.modal-close:hover{border-color:var(--copper); color:var(--copper);}
+.modal-close{position:absolute; top:16px; right:16px; background:var(--ink); border:1px solid var(--ink); color:#fff; width:32px; height:32px; border-radius:50%; font-size:16px; line-height:1;}
+.modal-close:hover{background:var(--ink-3); border-color:var(--ink-3);}
 .modal-tag{font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--copper); margin-bottom:8px; display:block;}
 .modal-head h3{font-size:23px; color:var(--ink);}
 .modal-body{padding:22px 30px 30px;}
@@ -269,6 +270,8 @@ footer{background:var(--ink); color:#94A5BB; padding:36px 0; border-top:1px soli
 .modal-foot{padding:18px 30px 26px; border-top:1px solid #E7E1D3; display:flex; gap:12px; flex-wrap:wrap;}
 .modal-foot .cta-btn{background:var(--copper); border-color:var(--copper); color:#fff;}
 .modal-foot .cta-btn:hover{background:var(--copper-bright); border-color:var(--copper-bright);}
+.modal-foot .cta-btn.close-btn{background:var(--ink); border-color:var(--ink); color:#fff;}
+.modal-foot .cta-btn.close-btn:hover{background:var(--ink-3); border-color:var(--ink-3);}
 
 /* ---------- Responsive ---------- */
 @media (max-width:900px){
@@ -363,7 +366,7 @@ nav.links.mobile-open{
     </div>
     <div class="sanstha-line">Shri Shivaji Shikshan Sanstha, Amravati</div>
     <div class="institute-name"><b>Dr. Panjabrao Deshmukh Polytechnic</b>, Amravati</div>
-    <h1 class="hero-title">TECHNOSTREAM-2027</h1>
+    <h1 class="hero-title">TECHNOSTREAM</h1>
     <div class="hero-sub">State Level Technical Events</div>
     <div class="hero-ctas">
       <a href="#events" class="cta-btn">Browse all events ▸</a>
@@ -521,12 +524,21 @@ nav.links.mobile-open{
     </div>
     <div class="modal-foot">
       <a href="coordinator.html" class="cta-btn" id="mRegister">Coordinator login to register ▸</a>
-      <button class="cta-btn ghost" id="mCloseBtn" style="color:var(--copper); border-color:var(--copper);">Close</button>
+      <button class="cta-btn close-btn" id="mCloseBtn">Close</button>
     </div>
   </div>
 </div>
 
 <script>
+// Registration fee, identical for every event (branch and open).
+const EVENT_FEE = "Rs.100/-";
+
+// Team size and duration shared by every open event; venue is set per event.
+const OPEN_EVENT_LOGISTICS = Object.freeze({
+  team: "1–2 members",
+  duration: "60 minutes",
+});
+
 const EVENTS = {
   "ce-paper": {tag:"Computer Engineering · Paper Presentation", title:"Computer Engg. Paper Presentation", format:"Individual or team of up to 2. Participants present a technical paper on a topic within computer science and emerging technologies, followed by a Q&A round with the judging panel.", team:"1–2 members", duration:"10 min + 5 min Q&A", venue:"Computer Engg. seminar hall", rules:["Abstract must be submitted in advance for shortlisting.","Presentation limited to 10 minutes, strictly timed.","PowerPoint or PDF only; bring your own laptop as backup.","Plagiarism or previously published papers will be disqualified."]},
   "ce-quiz": {tag:"Computer Engineering · Quiz", title:"Computer Engg. Technical Quiz", format:"A multi-round technical quiz covering programming fundamentals, computer networks, data structures and current technology trends.", team:"2 members per team", duration:"Prelims + finals", venue:"Computer Engg. lab / classroom", rules:["Prelims is a written round; top teams advance to the final buzzer round.","No mobile phones or reference material during the quiz.","Quizmaster's decision on scoring is final.","Tie-breaker questions apply in case of a level score."]},
@@ -534,17 +546,13 @@ const EVENTS = {
   "cv-quiz": {tag:"Civil Engineering · Quiz", title:"Civil Engg. Technical Quiz", format:"Rounds covering construction materials, surveying, structural concepts and general civil engineering awareness.", team:"2 members per team", duration:"Prelims + finals", venue:"Civil Engg. lab / classroom", rules:["Written prelim round followed by an on-stage final.","No reference books or phones allowed during rounds.","Rapid-fire round decided by buzzer order.","Judges'/quizmaster's decision is final."]},
   "ex-paper": {tag:"Electronics Engineering · Paper Presentation", title:"Electronics Engg. Paper Presentation", format:"Individual or team of up to 2. Present a technical paper on electronics, embedded systems, communication or allied topics.", team:"1–2 members", duration:"10 min + 5 min Q&A", venue:"Electronics Engg. seminar hall", rules:["Abstract must be submitted for shortlisting before the deadline.","10-minute time limit, strictly enforced.","Working models or demos may be shown alongside the paper.","Papers must be the participants' original work."]},
   "ex-quiz": {tag:"Electronics Engineering · Quiz", title:"Electronics Engg. Technical Quiz", format:"Covers circuit theory, semiconductor devices, communication systems and current electronics trends across multiple rounds.", team:"2 members per team", duration:"Prelims + finals", venue:"Electronics Engg. lab / classroom", rules:["Written prelim round; shortlisted teams proceed to the final.","No calculators, phones or notes permitted.","Buzzer round order decided by first correct response.","Quizmaster's ruling on all answers is final."]},
- "blind-coding": {tag:"Open Event · Coding", title:"Blind Coding", format:"Participants write code with the monitor switched off (or screen hidden), relying on logic and memory alone, then run it to check correctness once time is up.", team:"1 participant", duration:"20–30 minutes", venue:"Computer lab", rules:["Screen/monitor will be turned off or covered during the coding window.","Language choice (C / C++ / Python / Java) to be confirmed at registration.","Code is compiled and evaluated only after the blind-coding time ends.","Scoring is based on correct output and minimal syntax errors."]},
-  "circuit-debug": {tag:"Open Event · Electronics", title:"Circuit Debugging", format:"Teams are given a faulty circuit and must identify and fix the fault(s) within a fixed time using the components and instruments provided.", team:"1–2 members", duration:"20–30 minutes", venue:"Electronics lab", rules:["Only components and tools provided at the venue may be used.","Each circuit has a fixed number of intentional faults to locate.","Scoring is based on faults correctly identified and fixed within time.","Any damage to components due to mishandling may lead to penalty."]},
-  "poster": {tag:"Open Event · Design", title:"Poster Presentation", format:"Design and present a technical poster on an engineering or technology theme, explaining the concept to judges as they walk the poster wall.", team:"1–2 members", duration:"Display + 5 min walk-through", venue:"Exhibition corridor", rules:["Poster size and printing to be arranged by participants (A1 suggested).","Content must be technical and relevant to engineering/technology.","Judges will interact with participants during the walk-through.","Poster must be put up within the allotted setup window."]},
-  "project-expo": {tag:"Open Event · Exhibition", title:"Project Expo", format:"Showcase a working model, prototype or mini-project to a panel of judges and fellow participants.", team:"Up to 4 members", duration:"Display through the day", venue:"Main exhibition hall", rules:["Projects must be brought fully assembled and functional.","Participants must be present at their stall during judging hours.","A short write-up describing the project must accompany the stall.","Power/space requirements to be declared during registration."]},
-  "design-sprint": {tag:"Open Event · Design", title:"Web / App Design Sprint", format:"A timed challenge to design a web page or app screen for a given problem statement, judged on usability and visual design.", team:"1–2 members", duration:"60–90 minutes", venue:"Computer lab", rules:["Problem statement is revealed at the start of the event.","Any design tool (Figma, HTML/CSS, or paper wireframes) is allowed.","Submission must be made before the time limit ends.","Judged on clarity, usability and originality of the design."]},
-  "treasure-hunt": {tag:"Open Event · Team Challenge", title:"Tech Treasure Hunt", format:"A trail of technical clues and mini puzzle-stations across campus, testing logic, general tech knowledge and teamwork.", team:"3–4 members", duration:"45–60 minutes", venue:"Campus-wide", rules:["Teams must follow clues in sequence; skipping stations disqualifies the clue.","No use of the internet to solve clues unless a station permits it.","First team to correctly complete the trail wins; time is the tiebreaker.","Damaging or removing clue material is not permitted."]},
-  "case-study": {tag:"Open Event · Analysis", title:"Case Study Challenge", format:"Teams analyse a real-world technical or engineering case and present their findings and recommendations to a judging panel.", team:"2–3 members", duration:"Prep time + 8 min presentation", venue:"Seminar hall", rules:["Case study is handed out at the start of the preparation window.","No outside communication during the preparation period.","Presentation is capped at 8 minutes, followed by questions.","Judged on analysis depth, clarity and practicality of recommendations."]},
-  "bridge-making": {tag:"Open Event · Analysis", title:"Bridge Making", format:"The objective is to create a structure that is strong, stable, innovative, and efficient while spanning a specified distance", team:"2–4 members", duration:"Prep time + 10 min ", venue:"Campus stage", rules:["A design period of 10 minutes will be given.","The bridge must span the specified gap without touching the ground or receiving external support.","Load testing will be performed gradually by the organizers.","Teams must stop construction immediately when the allotted time ends."]}
+  "circuit-debug": {tag:"Open Event · Electronics", title:"Circuitron : Circuit Debugging", format:"Participants will be presented with electronic circuits containing intentional faults. They must identify the errors, analyse circuit behaviour, locate faulty components or connections, and implement appropriate corrections to restore the circuit's functionality.", ...OPEN_EVENT_LOGISTICS, venue:"Electronics Lab", rules:["Participants receive a faulty circuit.","Identify the fault or faults.","Diagnose the problem using appropriate testing methods.","Correct the circuit and demonstrate its proper working."]},
+  "poster": {tag:"Open Event · Design", title:"Neuravision : AI based Poster Design", format:"Participants will use AI-based tools and creative design platforms to develop visually appealing and informative posters based on a given theme or technical topic.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab or Classroom", rules:["Participants use AI image-generation and graphic-design tools.","Create a digital poster based on the assigned theme.","Submit the final poster in PDF, PNG, or JPG format.","Provide a brief explanation of the concept and AI tools used."]},
+  "design-sprint": {tag:"Open Event · Design", title:"Appnexus - App design using AI", format:"Participants will use AI-assisted coding platforms, no-code/low-code development tools, UI/UX design platforms, or conventional development technologies.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab", rules:["Develop an application prototype using suitable tools.","Integrate AI features wherever relevant.","Prepare the application's interface and workflow.","Demonstrate the working prototype or application."]},
+  "bridge-making": {tag:"Open Event · Civil", title:"Archinova - Building Modelling", format:"Participants will design and develop a building model using suitable CAD, BIM, or 3D modeling software. The design should demonstrate architectural creativity, structural understanding, space utilization, and aesthetic appeal.", ...OPEN_EVENT_LOGISTICS, venue:"AutoCAD Lab", rules:["Develop a 3D building model using CAD/BIM software.","Include essential architectural elements.","Demonstrate the building's exterior and interior design.","Present the final model through 3D views or rendered images.","Explain the design concept and its practical applications."]}
 };
 
-const OPEN_KEYS = ["blind-coding","circuit-debug","poster","project-expo","design-sprint","treasure-hunt","case-study","bridge-making"];
+const OPEN_KEYS = ["circuit-debug","poster","design-sprint","bridge-making"];
 
 const grid = document.getElementById('eventGrid');
 OPEN_KEYS.forEach((key, i) => {
@@ -554,7 +562,7 @@ OPEN_KEYS.forEach((key, i) => {
   card.setAttribute('data-event', key);
   card.style.textAlign = 'left';
   card.style.border1 = '';
-  card.innerHTML = `<span class="num">EVT-${String(i+1).padStart(2,'0')}</span><h4>${ev.title}</h4><p>${ev.format.slice(0,84)}${ev.format.length>84?'…':''}</p><span class="more">View details ▸</span>`;
+  card.innerHTML = `<span class="num">EVT-${String(i+1).padStart(2,'0')}</span><h4>${ev.title}</h4><p>${ev.format.slice(0,84)}${ev.format.length>84?'…':''}</p><span class="fee">Fee: ${EVENT_FEE}</span><span class="more">View details ▸</span>`;
   grid.appendChild(card);
 });
 
@@ -575,6 +583,7 @@ function openModal(key){
     <div><div class="k">Team size</div><div class="v">${ev.team}</div></div>
     <div><div class="k">Duration</div><div class="v">${ev.duration}</div></div>
     <div><div class="k">Venue</div><div class="v">${ev.venue}</div></div>
+    <div><div class="k">Fee</div><div class="v">${EVENT_FEE}</div></div>
   `;
   mRules.innerHTML = ev.rules.map(r => `<li>${r}</li>`).join('');
   overlay.classList.add('open');
