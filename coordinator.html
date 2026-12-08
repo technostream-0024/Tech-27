@@ -207,7 +207,7 @@ main{padding:56px 0 80px;}
         <button type="submit" class="submit-btn" id="loginBtn">Log in</button>
       </form>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="security-note">Your name and password are checked against the coordinator list your admin set up in the Google Sheet — nothing is stored in this page itself. Don't share your password with anyone outside your role.</p>
+      <p class="security-note">Don't share your password with anyone outside your role.</p>
     </div>
   </div>
 
@@ -1290,12 +1290,38 @@ const EVALUATION_SHEETS = {
   }
 };
 
-const EVENT_KEY_BY_TITLE = Object.fromEntries(
-  Object.entries(EVENTS).map(([key, ev]) => [ev.title, key])
+/*
+ * Teacher assignments come from the backend sheet, whose event titles can differ
+ * from EVENTS (spacing, case, punctuation, or names from before an event was renamed).
+ * Match on a normalised title first, then fall back to distinctive keywords.
+ */
+const EVALUATION_SHEET_KEYWORDS = [
+  ['paper presentation', 'ce-paper'],
+  ['circuitron', 'circuit-debug'],
+  ['circuit debug', 'circuit-debug'],
+  ['neuravision', 'poster'],
+  ['poster', 'poster'],
+  ['appnexus', 'design-sprint'],
+  ['app design', 'design-sprint'],
+  ['design sprint', 'design-sprint'],
+  ['archinova', 'bridge-making'],
+  ['building model', 'bridge-making'],
+  ['bridge', 'bridge-making']
+];
+
+function normaliseTitle(title){
+  return String(title == null ? '' : title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+const EVENT_KEY_BY_NORMALISED_TITLE = Object.fromEntries(
+  Object.entries(EVENTS).map(([key, ev]) => [normaliseTitle(ev.title), key])
 );
 
 function evaluationSheetFor(eventTitle){
-  return EVALUATION_SHEETS[EVENT_KEY_BY_TITLE[eventTitle]] || null;
+  const title = normaliseTitle(eventTitle);
+  const key = EVENT_KEY_BY_NORMALISED_TITLE[title]
+    || (EVALUATION_SHEET_KEYWORDS.find(([word]) => title.includes(word)) || [])[1];
+  return EVALUATION_SHEETS[key] || null;
 }
 
 function hasEvaluationSheet(eventTitle){
@@ -1414,7 +1440,7 @@ async function downloadEvaluationSheets(eventTitles, triggerBtn){
       addEvaluationSheetPage(doc, title, evaluationSheetFor(title), result.value);
     });
 
-    const fileStem = titles.length === 1 ? titles[0].replace(/[^a-z0-9]+/gi, '_') : 'MyEvents';
+    const fileStem = titles.length === 1 ? titles[0].trim().replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') : 'MyEvents';
     doc.save('Technostream_' + fileStem + '_Evaluation_Sheet.pdf');
   } catch(err){
     alert('Could not generate the evaluation sheet: ' + err.message);
