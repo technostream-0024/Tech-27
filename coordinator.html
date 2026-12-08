@@ -260,15 +260,8 @@ main{padding:56px 0 80px;}
           <select id="fBranch" name="branch" required>
             <option value="" disabled selected>Select branch</option>
             <option value="Computer Engineering">Computer Engineering</option>
-            <option value="Computer Technology">Computer Technology</option>
-            <option value="Information Technology">Information Technology</option>
             <option value="Civil Engineering">Civil Engineering</option>
             <option value="Electronics Engineering">Electronics Engineering</option>
-            <option value="Electronics & Telecom Engg.">Electronics & Telecom Engg.</option>
-            <option value="Mechanical Engineering">Mechanical Engineering</option>
-            <option value="Electrical Engineering">Electrical Engineering</option>
-            <option value="Plastic & Polymer Engg.">Plastic & Polymer Engineering</option>
-            <option value="D.Pharm">D.Pharm</option>
           </select>
         </div>
         <div class="field">
@@ -1364,8 +1357,9 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
     doc.text(text, center, y, { align: 'center' });
   };
 
-  let y = 38;
-  centered('DR. PANJABRAO DESHMUKH POLYTECHNIC, AMRAVATI', y, { size: 13, style: 'bold' });
+  let y = 34;
+  centered('SHRI SHIVAJI SHIKSHAN SANSTHA, AMRAVATI', y, { size: 10.5, style: 'bold', color: [60, 60, 60] });
+  centered('DR. PANJABRAO DESHMUKH POLYTECHNIC, AMRAVATI', y += 15, { size: 13, style: 'bold' });
   centered('TECHNOSTREAM | NATIONAL-LEVEL TECHNICAL FEST', y += 15, { size: 10.5, style: 'bold', color: [181, 96, 44] });
   centered('EVENT - ' + sheet.heading.toUpperCase(), y += 22, { size: 12, style: 'bold' });
   // Paper presentations share a sheet, so show which branch's event this is.
@@ -1393,11 +1387,15 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
     body,
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 5, minCellHeight: 34, valign: 'middle', textColor: [27, 31, 39], lineColor: [120, 120, 120], lineWidth: 0.5 },
-    headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontSize: 9, halign: 'center', minCellHeight: 0 },
+    headStyles: { fillColor: [11, 31, 58], textColor: [255, 255, 255], fontSize: 9, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: { top: 6, bottom: 6, left: 3, right: 3 }, overflow: 'linebreak', minCellHeight: 30 },
+    // Narrower name columns leave room for the larger header text, so criterion
+    // headings wrap between words rather than mid-word.
     columnStyles: {
-      0: { cellWidth: 32, halign: 'center' },
-      1: { cellWidth: 120 },
-      2: { cellWidth: 110 }
+      0: { cellWidth: 26, halign: 'center' },
+      1: { cellWidth: 80 },
+      2: { cellWidth: 63 },
+      ...Object.fromEntries(sheet.criteria.map((_, i) => [i + 3, { cellWidth: 78 }])),
+      [sheet.criteria.length + 3]: { cellWidth: 42 }
     },
     margin: { left: margin, right: margin, top: 40 }
   });
@@ -1412,7 +1410,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(11, 31, 58);
-  const blank = '_______________________________________________________';
+  const blank = '______________________________';
   doc.text('First : ' + blank, margin, y);
   doc.text('Second : ' + blank, margin, y += 22);
   doc.text('Third : ' + blank, margin, y += 22);
@@ -1472,12 +1470,12 @@ function addReportHeader(doc, subtitle, printedBy){
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   doc.setTextColor(11, 31, 58);
-  doc.text('Dr. Panjabrao Deshmukh Polytechnic, Amravati', pageWidth / 2, 40, { align: 'center' });
+  doc.text('Dr. Panjabrao Deshmukh Polytechnic, Amravati', pageWidth / 2, 56, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(90, 90, 90);
-  doc.text('Shri Shivaji Shikshan Sanstha, Amravati', pageWidth / 2, 54, { align: 'center' });
+  doc.text('Shri Shivaji Shikshan Sanstha, Amravati', pageWidth / 2, 40, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12.5);
