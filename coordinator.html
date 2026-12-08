@@ -1234,10 +1234,9 @@ function hexToRgb(hex){
    One sheet per event, matching the official Evaluation_Sheets.docx.
    Keyed by EVENTS key; all three branch paper presentations share one sheet.
    Judges fill marks by hand, so the PDF lists registered teams with empty
-   mark cells plus a few spare rows for on-the-spot entries.
+   mark cells.
 -----------------------------------------------------------*/
 const MARKS_PER_CRITERION = 10;
-const EVAL_SPARE_ROWS = 3;
 
 const PAPER_PRESENTATION_SHEET = {
   heading: 'Paper Presentation',
@@ -1383,10 +1382,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
     'Total Marks\n(' + maxTotal + ')'
   ]];
   const emptyMarks = Array(sheet.criteria.length + 1).fill('');
-  const body = [
-    ...rows.map((r, i) => [i + 1, participantNames(r).join('\n'), String(r['Institute'] || ''), ...emptyMarks]),
-    ...Array.from({ length: EVAL_SPARE_ROWS }, (_, i) => [rows.length + i + 1, '', '', ...emptyMarks])
-  ];
+  const body = rows.map((r, i) => [i + 1, participantNames(r).join('\n'), String(r['Institute'] || ''), ...emptyMarks]);
 
   doc.autoTable({
     startY: y + 10,
@@ -1566,7 +1562,7 @@ function addReportTable(doc, startY, rows){
     body: body,
     theme: 'grid',
     styles: { fontSize: 8, cellPadding: 4.5, textColor: [27, 31, 39], lineColor: [180, 180, 180], lineWidth: 0.5 },
-    headStyles: PLAIN_TABLE_HEAD,
+    headStyles: { ...PLAIN_TABLE_HEAD, halign: 'center', valign: 'middle' },
     columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 100 }, 11: { cellWidth: 80 } },
     margin: { left: 25, right: 25 }
   });
