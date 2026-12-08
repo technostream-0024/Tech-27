@@ -1393,7 +1393,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
     body,
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 5, minCellHeight: 34, valign: 'middle', textColor: [27, 31, 39], lineColor: [120, 120, 120], lineWidth: 0.5 },
-    headStyles: { fillColor: [11, 31, 58], textColor: [255, 255, 255], fontSize: 7.5, halign: 'center', minCellHeight: 0 },
+    headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontSize: 9, halign: 'center', minCellHeight: 0 },
     columnStyles: {
       0: { cellWidth: 32, halign: 'center' },
       1: { cellWidth: 120 },
@@ -1412,7 +1412,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(11, 31, 58);
-  const blank = '______________________________';
+  const blank = '_______________________________________________________';
   doc.text('First : ' + blank, margin, y);
   doc.text('Second : ' + blank, margin, y += 22);
   doc.text('Third : ' + blank, margin, y += 22);
