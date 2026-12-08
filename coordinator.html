@@ -235,8 +235,10 @@ main{padding:56px 0 80px;}
           <option value="Dr. Panjabrao Deshmukh Girl's Polytechnic, Amravati">Dr. Panjabrao Deshmukh Girl's Polytechnic, Amravati</option>
           <option value="Govt. Polytechnic, Amravati">Govt. Polytechnic, Amravati</option>
           <option value="Govt. Polytechnic, Achalpur">Govt. Polytechnic, Achalpur</option>
+          <option value="Govt. Polytechnic, Arvi">Govt. Polytechnic, Arvi</option>
           <option value="Dr. Rajendra Gode Polytechnic, Amravati">Dr. Rajendra Gode Polytechnic, Amravati</option>
           <option value="Takshashila Polytechnic, Amravati">Takshashila Polytechnic, Amravati</option>
+          <option value="Vidyabharti Polytechnic, Amravati">Vidyabharti Polytechnic, Amravati</option>
           <option value="__other__">Other (type it in)</option>
         </select>
       </div>
@@ -260,8 +262,16 @@ main{padding:56px 0 80px;}
           <select id="fBranch" name="branch" required>
             <option value="" disabled selected>Select branch</option>
             <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Computer Technology">Computer Technology</option>
+            <option value="Information Technology">Information Technology</option>
             <option value="Civil Engineering">Civil Engineering</option>
             <option value="Electronics Engineering">Electronics Engineering</option>
+            <option value="Electronics & Telecomm Engg">Electronics & Telecomm Engg</option>
+            <option value="Electrical Engg">Electrical Engg</option>
+            <option value="Plastic & Polymer Engg">Plastic & Polymer Engg</option>
+            <option value="Mechanical Engg">Mechanics Engg</option>
+            <option value="Chemical Engg">Chemical Engg</option>
+            <option value="D.Pharmacy">D.Pharmacy</option>
           </select>
         </div>
         <div class="field">
@@ -1387,7 +1397,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
     body,
     theme: 'grid',
     styles: { fontSize: 8.5, cellPadding: 5, minCellHeight: 34, valign: 'middle', textColor: [27, 31, 39], lineColor: [120, 120, 120], lineWidth: 0.5 },
-    headStyles: { fillColor: [11, 31, 58], textColor: [255, 255, 255], fontSize: 9, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: { top: 6, bottom: 6, left: 3, right: 3 }, overflow: 'linebreak', minCellHeight: 30 },
+    headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontSize: 9, fontStyle: 'bold', halign: 'center', valign: 'middle', cellPadding: { top: 6, bottom: 6, left: 3, right: 3 }, overflow: 'linebreak', minCellHeight: 30 },
     // Narrower name columns leave room for the larger header text, so criterion
     // headings wrap between words rather than mid-word.
     columnStyles: {
@@ -1410,7 +1420,7 @@ function addEvaluationSheetPage(doc, eventTitle, sheet, rows){
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(11, 31, 58);
-  const blank = '______________________________';
+  const blank = '_______________________________________________';
   doc.text('First : ' + blank, margin, y);
   doc.text('Second : ' + blank, margin, y += 22);
   doc.text('Third : ' + blank, margin, y += 22);
@@ -1528,7 +1538,7 @@ function addReportTable(doc, startY, rows){
     body: body,
     theme: 'grid',
     styles: { fontSize: 8, cellPadding: 4.5, textColor: [27, 31, 39], lineColor: [180, 180, 180], lineWidth: 0.5 },
-    headStyles: { fillColor: [11, 31, 58], textColor: [255, 255, 255], lineColor: [11, 31, 58] },
+    headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], lineColor: [11, 31, 58] },
     alternateRowStyles: { fillColor: [244, 240, 230] },
     columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 100 }, 11: { cellWidth: 80 } },
     margin: { left: 25, right: 25 }
