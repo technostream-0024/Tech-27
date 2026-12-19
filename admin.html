@@ -113,7 +113,7 @@ main{padding:56px 0 80px;}
         <button type="submit" id="loginBtn">Log in</button>
       </form>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="security-note">************************************</p>
+      <p class="security-note">This key is checked against the value stored in your Google Apps Script's Script Properties, not against anything stored in this page — so it isn't visible by viewing the page source. Still, treat it like a shared password: only give it to trusted coordinators, and note that this is a lightweight access gate suited to an internal college event, not a full user-account login system.</p>
     </div>
   </div>
 
@@ -171,7 +171,7 @@ const EVENTS = {
   "circuit-debug": {title:"Circuitron : Circuit Debugging", group:"open"},
   "poster": {title:"Neuravision : AI based Poster Design", group:"open"},
   "design-sprint": {title:"Appnexus - App design using AI", group:"open"},
-  "bridge-making": {title:"ConstructAI - Building Modelling", group:"open"}
+  "bridge-making": {title:"ConstructAI - Building Modelling", group:"open", formerTitles:["Archinova - Building Modelling"]}
 };
 const ORDERED_KEYS = Object.keys(EVENTS);
 
@@ -235,8 +235,10 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   loginStatus.textContent = '';
 });
 
-function rowsForEvent(title){
-  return allRows.filter(r => (r['Event'] || '') === title);
+/* An event's rows include ones saved under its former titles, so a rename never hides old registrations. */
+function rowsForEvent(ev){
+  const titles = new Set([ev.title, ...(ev.formerTitles || [])]);
+  return allRows.filter(r => titles.has(r['Event'] || ''));
 }
 
 function renderDashboard(){
@@ -246,7 +248,7 @@ function renderDashboard(){
   const totalAmount = allRows.reduce((s, r) => s + (parseFloat(r['Amount']) || 0), 0);
   document.getElementById('statRow').innerHTML = `
     <div class="stat"><div class="k">Total registrations</div><div class="v">${allRows.length}</div></div>
-    <div class="stat"><div class="k">Events with entries</div><div class="v">${ORDERED_KEYS.filter(k => rowsForEvent(EVENTS[k].title).length > 0).length}</div></div>
+    <div class="stat"><div class="k">Events with entries</div><div class="v">${ORDERED_KEYS.filter(k => rowsForEvent(EVENTS[k]).length > 0).length}</div></div>
     <div class="stat"><div class="k">Amount collected</div><div class="v">Rs. ${totalAmount}</div></div>
     <div class="stat"><div class="k">Report format</div><div class="v">PDF</div></div>
   `;
@@ -258,7 +260,7 @@ function renderDashboard(){
 
   ORDERED_KEYS.forEach(key => {
     const ev = EVENTS[key];
-    const rows = rowsForEvent(ev.title);
+    const rows = rowsForEvent(ev);
     const amount = rows.reduce((s, r) => s + (parseFloat(r['Amount']) || 0), 0);
     const card = document.createElement('div');
     card.className = 'ev-card';
@@ -361,7 +363,7 @@ function addReportTable(doc, startY, rows){
 
   doc.autoTable({
     startY: startY,
-    head: [['#', 'Institute', 'Name', 'Enrollment', 'Branch', 'Sem', 'Mobile', 'Coordinator', 'Receipt No', 'Amount', 'Team Member', 'Signature']],
+    head: [['#', 'Institute', 'Name', 'Enrollment', 'Branch', 'Sem', 'Mobile', 'Coordinator', 'Receipt No', 'Amount', 'Team Members', 'Signature']],
     body: body,
     theme: 'grid',
     styles: { fontSize: 8, cellPadding: 4.5, textColor: [27, 31, 39], lineColor: [180, 180, 180], lineWidth: 0.5 },
@@ -397,7 +399,7 @@ function generateCombinedPDF(){
 
   ORDERED_KEYS.forEach(key => {
     const ev = EVENTS[key];
-    const rows = rowsForEvent(ev.title);
+    const rows = rowsForEvent(ev);
     if(rows.length === 0) return;
     if(!first) doc.addPage();
     first = false;
