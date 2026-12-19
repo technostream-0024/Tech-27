@@ -318,9 +318,173 @@ nav.links.mobile-open{
   display:flex; position:absolute; top:100%; left:0; right:0; flex-direction:column;
   background:var(--ink); padding:10px 18px 18px; border-bottom:1px solid rgba(200,155,60,0.3);
 }
+/* ---------- Welcome splash (TECHNOSTREAM-2027) ---------- */
+html.splash-lock, html.splash-lock body{overflow:hidden;}
+.splash{
+  --splash-bg:#05061A;
+  position:fixed; inset:0; z-index:1000;
+  display:grid; place-items:center;
+  overflow:hidden; isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(255,64,129,0.35), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, rgba(0,229,255,0.25), transparent 55%),
+    var(--splash-bg);
+  color:#fff;
+  transition:opacity .8s ease, transform .8s ease, visibility 0s linear .8s;
+}
+.splash.is-leaving{opacity:0; transform:scale(1.06); visibility:hidden;}
+
+/* Slowly rotating aurora of festival colours */
+.splash-aurora{
+  position:absolute; left:50%; top:50%; z-index:-3;
+  width:180vmax; height:180vmax; margin:-90vmax 0 0 -90vmax;
+  background:conic-gradient(from 0deg, #FF2E88, #FFB300, #00E5FF, #7C4DFF, #00E676, #FF2E88);
+  filter:blur(90px); opacity:.38;
+  animation:splash-spin 16s linear infinite;
+}
+/* Sweeping stage searchlights */
+.splash-beams{position:absolute; inset:0; z-index:-2; pointer-events:none;}
+.splash-beams span{
+  position:absolute; bottom:-10%; width:18vmax; height:140vh; transform-origin:50% 100%;
+  background:linear-gradient(to top, var(--beam), transparent 85%);
+  filter:blur(6px); opacity:.55; mix-blend-mode:screen;
+  clip-path:polygon(42% 100%, 58% 100%, 100% 0, 0 0);
+  animation:splash-sweep 5.5s ease-in-out infinite alternate;
+}
+.splash-beams span:nth-child(1){left:6%;  --beam:rgba(0,229,255,.55);}
+.splash-beams span:nth-child(2){left:41%; --beam:rgba(255,214,0,.45); animation-duration:7s; animation-direction:alternate-reverse;}
+.splash-beams span:nth-child(3){right:6%; --beam:rgba(255,46,136,.55); animation-delay:-2.5s;}
+
+/* Particle layers: fireworks (with trails) under confetti + twinkles */
+.splash-canvas{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+.splash-canvas--fx{z-index:-1;}
+.splash-canvas--confetti{z-index:0;}  /* under the plate, so the title stays crisp */
+
+/* Darkened, glowing plate keeps the title readable over the effects */
+.splash-content{position:relative; z-index:1; text-align:center; padding:0 clamp(14px,4vw,32px);}
+.splash-plate{
+  position:relative; padding:clamp(22px,4vw,44px) clamp(20px,5vw,64px);
+  border-radius:28px;
+  background:radial-gradient(ellipse at center, rgba(8,6,32,.82), rgba(8,6,32,.62));
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  box-shadow:0 0 60px rgba(124,77,255,.45), 0 0 140px rgba(255,46,136,.25), inset 0 0 40px rgba(0,229,255,.12);
+  animation:splash-pop .9s cubic-bezier(.2,1.4,.4,1) both;
+}
+/* Animated rainbow border drawn with a mask, so the plate stays transparent */
+.splash-plate::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:3px;
+  background:linear-gradient(90deg, #FF2E88, #FFB300, #00E5FF, #7C4DFF, #00E676, #FF2E88);
+  background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:splash-flow 3s linear infinite;
+}
+.splash-college{
+  font-family:'Space Grotesk', sans-serif; font-weight:700;
+  font-size:clamp(17px, 2.6vw, 32px); line-height:1.2; letter-spacing:.01em;
+  color:#E6FCFF; text-shadow:0 0 16px rgba(0,229,255,.55);
+  animation:splash-fade-up .8s .15s ease both;
+}
+.splash-kicker{
+  margin-top:6px;
+  font-family:'IBM Plex Mono', monospace; font-size:clamp(10.5px,1.4vw,13px);
+  letter-spacing:.22em; text-transform:uppercase; color:#9FF3FF;
+  margin-bottom:clamp(10px,2vw,18px);
+  animation:splash-fade-up .8s .2s ease both;
+}
+.splash-title{
+  font-family:'Space Grotesk', sans-serif; font-weight:700; line-height:1;
+  font-size:clamp(30px, 7vw, 118px); letter-spacing:.01em; white-space:nowrap;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,200,60,.55));
+  animation:splash-glow 2.4s ease-in-out 1.6s infinite alternate;
+}
+.splash-line{display:inline-block; white-space:nowrap;}
+.splash-char{
+  display:inline-block;
+  background:linear-gradient(180deg, #FFFFFF 0%, #FFF1A8 40%, #FFB300 75%, #FF7A00 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:splash-letter .7s cubic-bezier(.2,1.6,.4,1) both;
+  animation-delay:calc(var(--i) * 55ms + .35s);
+}
+.splash-line--year .splash-char{
+  background:linear-gradient(180deg, #FFFFFF 0%, #9FF3FF 35%, #FF6EC7 100%);
+  -webkit-background-clip:text; background-clip:text;
+}
+.splash-sub{
+  margin-top:clamp(12px,2vw,20px);
+  font-family:'IBM Plex Mono', monospace; font-size:clamp(11px,1.6vw,15px);
+  letter-spacing:.2em; text-transform:uppercase; color:#FFE27A;
+  animation:splash-fade-up .8s 1.5s ease both;
+}
+.splash-enter{
+  margin-top:clamp(20px,3.5vw,34px);
+  display:inline-flex; align-items:center; gap:10px;
+  padding:13px 26px; border:0; border-radius:999px;
+  font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:15px; letter-spacing:.04em;
+  color:#1A0B2E; background:linear-gradient(90deg, #FFD600, #FF8A00, #FF2E88);
+  box-shadow:0 0 24px rgba(255,138,0,.6);
+  animation:splash-fade-up .8s 2s ease both;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.splash-enter:hover, .splash-enter:focus-visible{transform:translateY(-2px) scale(1.03); box-shadow:0 0 36px rgba(255,46,136,.8);}
+.splash-enter:focus-visible{outline:3px solid #9FF3FF; outline-offset:3px;}
+/* Thin bar showing time left before the site opens on its own */
+.splash-progress{
+  position:absolute; left:0; bottom:0; height:4px; width:100%; z-index:3;
+  background:linear-gradient(90deg, #00E5FF, #7C4DFF, #FF2E88, #FFB300);
+  transform-origin:left; animation:splash-progress var(--splash-duration, 7s) linear both;
+}
+
+@keyframes splash-spin{to{transform:rotate(360deg);}}
+@keyframes splash-sweep{from{transform:rotate(-28deg);} to{transform:rotate(28deg);}}
+@keyframes splash-flow{to{background-position:300% 0;}}
+@keyframes splash-pop{from{opacity:0; transform:scale(.6);} to{opacity:1; transform:none;}}
+@keyframes splash-fade-up{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+@keyframes splash-letter{
+  0%{opacity:0; transform:translateY(-0.9em) scale(2.2) rotate(-12deg); filter:blur(8px);}
+  100%{opacity:1; transform:none; filter:none;}
+}
+@keyframes splash-glow{
+  from{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,200,60,.45));}
+  to{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(255,110,199,.85));}
+}
+@keyframes splash-progress{from{transform:scaleX(1);} to{transform:scaleX(0);}}
+
+/* Phones: stack the year under the name so the title stays large */
+@media (max-width:640px){
+  .splash-title{font-size:clamp(26px, 9.6vw, 64px); white-space:normal;}
+  .splash-line{display:block;}
+  .splash-line--year{font-size:1.7em; margin-top:.06em;}
+  .splash-dash{display:none;}
+  .splash-plate{border-radius:20px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .splash *, .splash *::before{animation:none !important;}
+  .splash-canvas, .splash-beams{display:none;}
+}
 </style>
 </head>
 <body>
+
+<!-- Welcome splash: plays on open, then fades into the site (see splash script at end of body) -->
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+  <div class="splash-aurora" aria-hidden="true"></div>
+  <div class="splash-beams" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas class="splash-canvas splash-canvas--fx" aria-hidden="true"></canvas>
+  <div class="splash-content">
+    <div class="splash-plate">
+      <p class="splash-college">Dr. Panjabrao Deshmukh Polytechnic, Amravati</p>
+      <p class="splash-kicker">presents</p>
+      <h1 class="splash-title" id="splashTitle" aria-label="TECHNOSTREAM-2027">
+        <span class="splash-line" data-text="TECHNOSTREAM"></span><span class="splash-line splash-dash" data-text="-"></span><span class="splash-line splash-line--year" data-text="2027"></span>
+      </h1>
+      <p class="splash-sub">State Level Technical Events</p>
+    </div>
+    <button type="button" class="splash-enter" id="splashEnter">Enter Technostream <span aria-hidden="true">▸</span></button>
+  </div>
+  <canvas class="splash-canvas splash-canvas--confetti" aria-hidden="true"></canvas>
+  <div class="splash-progress" aria-hidden="true"></div>
+</div>
 
 <a href="#events" class="skip-link">Skip to events</a>
 
@@ -366,7 +530,7 @@ nav.links.mobile-open{
     </div>
     <div class="sanstha-line">Shri Shivaji Shikshan Sanstha, Amravati</div>
     <div class="institute-name"><b>Dr. Panjabrao Deshmukh Polytechnic</b>, Amravati</div>
-    <h1 class="hero-title">TECHNOSTREAM-2027</h1>
+    <h1 class="hero-title">TECHNOSTREAM</h1>
     <div class="hero-sub">State Level Technical Events</div>
     <div class="hero-ctas">
       <a href="#events" class="cta-btn">Browse all events ▸</a>
@@ -536,7 +700,7 @@ const EVENT_FEE = "Rs.100/-";
 // Team size and duration shared by every open event; venue is set per event.
 const OPEN_EVENT_LOGISTICS = Object.freeze({
   team: "1–2 members",
-  duration: "30 minutes",
+  duration: "60 minutes",
 });
 
 const EVENTS = {
@@ -549,7 +713,7 @@ const EVENTS = {
   "circuit-debug": {tag:"Open Event · Electronics", title:"Circuitron : Circuit Debugging", format:"Participants will be presented with electronic circuits containing intentional faults. They must identify the errors, analyse circuit behaviour, locate faulty components or connections, and implement appropriate corrections to restore the circuit's functionality.", ...OPEN_EVENT_LOGISTICS, venue:"Electronics Lab", rules:["Participants receive a faulty circuit.","Identify the fault or faults.","Diagnose the problem using appropriate testing methods.","Correct the circuit and demonstrate its proper working."]},
   "poster": {tag:"Open Event · Design", title:"Neuravision : AI based Poster Design", format:"Participants will use AI-based tools and creative design platforms to develop visually appealing and informative posters based on a given theme or technical topic.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab or Classroom", rules:["Participants use AI image-generation and graphic-design tools.","Create a digital poster based on the assigned theme.","Submit the final poster in PDF, PNG, or JPG format.","Provide a brief explanation of the concept and AI tools used."]},
   "design-sprint": {tag:"Open Event · Design", title:"Appnexus - App design using AI", format:"Participants will use AI-assisted coding platforms, no-code/low-code development tools, UI/UX design platforms, or conventional development technologies.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab", rules:["Develop an application prototype using suitable tools.","Integrate AI features wherever relevant.","Prepare the application's interface and workflow.","Demonstrate the working prototype or application."]},
-  "bridge-making": {tag:"Open Event · Civil", title:"ConstructAI - Building Modelling", format:"Participants will design and develop a building model using AI tools. The design should demonstrate architectural creativity, structural understanding, space utilization, and aesthetic appeal.", ...OPEN_EVENT_LOGISTICS, venue:"AutoCAD Lab", rules:["Develop a 2D building model using CAD/BIM software.","Include essential architectural elements.","Present the final model through 2D views or rendered images."]}
+  "bridge-making": {tag:"Open Event · Civil", title:"Archinova - Building Modelling", format:"Participants will design and develop a building model using suitable CAD, BIM, or 3D modeling software. The design should demonstrate architectural creativity, structural understanding, space utilization, and aesthetic appeal.", ...OPEN_EVENT_LOGISTICS, venue:"AutoCAD Lab", rules:["Develop a 3D building model using CAD/BIM software.","Include essential architectural elements.","Demonstrate the building's exterior and interior design.","Present the final model through 3D views or rendered images.","Explain the design concept and its practical applications."]}
 };
 
 const OPEN_KEYS = ["circuit-debug","poster","design-sprint","bridge-making"];
@@ -615,6 +779,284 @@ navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   navLinks.classList.remove('mobile-open');
   burger.setAttribute('aria-expanded', 'false');
 }));
+</script>
+<script>
+/* =====================================================================
+   Welcome splash — TECHNOSTREAM-2027
+   Fireworks, crackers, twinkling lights and confetti drawn on two
+   canvases. Starts on load, closes by itself after AUTO_CLOSE_MS, or
+   earlier via the Enter button / Esc key, then removes itself from the
+   DOM so the main site carries no animation cost afterwards.
+   ===================================================================== */
+(() => {
+  "use strict";
+
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+
+  const AUTO_CLOSE_MS = 7000;
+  const LEAVE_TRANSITION_MS = 800;
+  const MAX_DPR = 2;
+  const MAX_SPARKS = 1400;
+  const CONFETTI_COUNT = 160;
+  const TWINKLE_COUNT = 70;
+  const PALETTE = [8, 45, 190, 265, 140, 330];          // festival hues (HSL)
+  const CONFETTI_COLOURS = ["#FF2E88", "#FFD600", "#00E5FF", "#7C4DFF", "#00E676", "#FF8A00", "#FFFFFF"];
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+  /* ---------- Title: split into letters for the staggered drop-in ---------- */
+  let charIndex = 0;
+  splash.querySelectorAll(".splash-line").forEach((line) => {
+    for (const ch of line.dataset.text) {
+      const span = document.createElement("span");
+      span.className = "splash-char";
+      span.setAttribute("aria-hidden", "true");
+      span.style.setProperty("--i", charIndex++);
+      span.textContent = ch;
+      line.appendChild(span);
+    }
+  });
+
+  /* ---------- Lock the page behind the splash ---------- */
+  const background = [...document.body.children].filter((el) => el !== splash && el.tagName !== "SCRIPT");
+  document.documentElement.classList.add("splash-lock");
+  background.forEach((el) => { el.inert = true; });
+  splash.style.setProperty("--splash-duration", `${AUTO_CLOSE_MS}ms`);
+
+  /* ---------- Canvas setup ---------- */
+  const fxCanvas = splash.querySelector(".splash-canvas--fx");
+  const topCanvas = splash.querySelector(".splash-canvas--confetti");
+  const fxCtx = fxCanvas.getContext("2d");
+  const topCtx = topCanvas.getContext("2d");
+  let width = 0, height = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    width = splash.clientWidth;
+    height = splash.clientHeight;
+    for (const [canvas, ctx] of [[fxCanvas, fxCtx], [topCanvas, topCtx]]) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  /* ---------- Particle models ---------- */
+  const rockets = [];
+  const sparks = [];
+  const confetti = [];
+  const twinkles = [];
+
+  function launchRocket() {
+    const x = rand(0.08, 0.92) * width;
+    rockets.push({
+      x, y: height + 10,
+      vx: rand(-1.2, 1.2),
+      vy: -rand(9.5, 13) * Math.sqrt(height / 800),
+      targetY: rand(0.08, 0.45) * height,
+      hue: pick(PALETTE),
+    });
+  }
+
+  function explode(x, y, hue) {
+    const ring = Math.random() < 0.3;                    // some bursts are perfect rings
+    const count = ring ? 70 : Math.round(rand(90, 140));
+    const power = rand(4, 7) * Math.max(0.75, Math.min(width, height) / 800);
+    for (let i = 0; i < count && sparks.length < MAX_SPARKS; i++) {
+      const angle = ring ? (i / count) * Math.PI * 2 : rand(0, Math.PI * 2);
+      const speed = ring ? power : power * Math.sqrt(Math.random());
+      sparks.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        hue: hue + rand(-18, 18),
+        life: 1,
+        decay: rand(0.010, 0.020),
+        size: rand(1.6, 3),
+        crackle: Math.random() < 0.25,                  // glitter that flickers like crackers
+      });
+    }
+    // A white flash at the centre of each burst
+    sparks.push({ x, y, vx: 0, vy: 0, hue, life: 1, decay: 0.08, size: 26, flash: true });
+  }
+
+  function makeConfetti(fromTop) {
+    return {
+      x: rand(0, width),
+      y: fromTop ? rand(-height, -10) : rand(-20, height),
+      vy: rand(1.2, 3.2),
+      sway: rand(0.6, 1.8),
+      phase: rand(0, Math.PI * 2),
+      spin: rand(-0.12, 0.12),
+      angle: rand(0, Math.PI * 2),
+      w: rand(6, 11),
+      h: rand(10, 18),
+      colour: pick(CONFETTI_COLOURS),
+    };
+  }
+
+  function seed() {
+    for (let i = 0; i < CONFETTI_COUNT; i++) confetti.push(makeConfetti(true));
+    for (let i = 0; i < TWINKLE_COUNT; i++) {
+      twinkles.push({ x: rand(0, 1), y: rand(0, 1), size: rand(1, 2.6), phase: rand(0, Math.PI * 2), speed: rand(2, 5), hue: pick(PALETTE) });
+    }
+  }
+
+  /* ---------- Rendering ---------- */
+  const GRAVITY = 0.07;
+  const DRAG = 0.985;
+  let lastTime = 0;
+  let nextLaunch = 0;
+  let rafId = 0;
+
+  function drawFireworks(step, now) {
+    // Fade the previous frame instead of clearing it: leaves glowing trails
+    fxCtx.globalCompositeOperation = "destination-out";
+    fxCtx.fillStyle = `rgba(0,0,0,${Math.min(0.16 * step, 1)})`;
+    fxCtx.fillRect(0, 0, width, height);
+    fxCtx.globalCompositeOperation = "lighter";
+
+    if (now >= nextLaunch) {
+      launchRocket();
+      if (Math.random() < 0.35) launchRocket();          // occasional double launch
+      nextLaunch = now + rand(260, 600);
+    }
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.x += r.vx * step;
+      r.y += r.vy * step;
+      r.vy += GRAVITY * 0.6 * step;
+      fxCtx.fillStyle = `hsl(${r.hue} 100% 75%)`;
+      fxCtx.beginPath();
+      fxCtx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+      fxCtx.fill();
+      if (r.y <= r.targetY || r.vy >= 0) {
+        explode(r.x, r.y, r.hue);
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.life -= s.decay * step;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      if (s.flash) {
+        const glow = fxCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.size * 3);
+        glow.addColorStop(0, `rgba(255,255,255,${s.life})`);
+        glow.addColorStop(1, "rgba(255,255,255,0)");
+        fxCtx.fillStyle = glow;
+        fxCtx.fillRect(s.x - s.size * 3, s.y - s.size * 3, s.size * 6, s.size * 6);
+        continue;
+      }
+      s.vx *= DRAG ** step;
+      s.vy = s.vy * DRAG ** step + GRAVITY * step;
+      s.x += s.vx * step;
+      s.y += s.vy * step;
+      if (s.crackle && Math.random() < 0.45) continue;  // flicker
+      const light = s.crackle ? 90 : 55 + 25 * s.life;
+      fxCtx.fillStyle = `hsla(${s.hue} 100% ${light}% / ${s.life})`;
+      fxCtx.beginPath();
+      fxCtx.arc(s.x, s.y, s.size * (0.5 + s.life * 0.5), 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+  }
+
+  function drawTopLayer(step, now) {
+    topCtx.clearRect(0, 0, width, height);
+    const t = now / 1000;
+
+    // Twinkling coloured lights (four-point stars)
+    for (const tw of twinkles) {
+      const alpha = Math.max(0, Math.sin(t * tw.speed + tw.phase));
+      if (alpha < 0.05) continue;
+      const x = tw.x * width, y = tw.y * height, s = tw.size * (1 + alpha * 2.5);
+      topCtx.fillStyle = `hsla(${tw.hue} 100% 80% / ${alpha})`;
+      topCtx.beginPath();
+      topCtx.moveTo(x, y - s * 2); topCtx.lineTo(x + s * 0.4, y - s * 0.4);
+      topCtx.lineTo(x + s * 2, y);  topCtx.lineTo(x + s * 0.4, y + s * 0.4);
+      topCtx.lineTo(x, y + s * 2);  topCtx.lineTo(x - s * 0.4, y + s * 0.4);
+      topCtx.lineTo(x - s * 2, y);  topCtx.lineTo(x - s * 0.4, y - s * 0.4);
+      topCtx.closePath();
+      topCtx.fill();
+    }
+
+    // Confetti: tumbling paper strips (cosine scale fakes the 3D flip)
+    for (const c of confetti) {
+      c.phase += 0.05 * step;
+      c.angle += c.spin * step;
+      c.y += c.vy * step;
+      c.x += Math.sin(c.phase) * c.sway * step;
+      if (c.y > height + 20) Object.assign(c, makeConfetti(false), { y: -20 });
+      topCtx.save();
+      topCtx.translate(c.x, c.y);
+      topCtx.rotate(c.angle);
+      topCtx.scale(1, Math.cos(c.phase * 1.7));
+      topCtx.fillStyle = c.colour;
+      topCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      topCtx.restore();
+    }
+  }
+
+  function frame(now) {
+    // Normalise to 60 fps so speed is the same on 60/120/144 Hz screens
+    const step = lastTime ? Math.min((now - lastTime) / (1000 / 60), 3) : 1;
+    lastTime = now;
+    drawFireworks(step, now);
+    drawTopLayer(step, now);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+    } else {
+      lastTime = 0;
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  /* ---------- Closing ---------- */
+  const enterBtn = document.getElementById("splashEnter");
+  let closed = false;
+  let autoCloseTimer = 0;
+
+  function onKeyDown(event) {
+    if (event.key === "Escape") close();
+  }
+
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearTimeout(autoCloseTimer);
+    document.removeEventListener("keydown", onKeyDown);
+    background.forEach((el) => { el.inert = false; });
+    document.documentElement.classList.remove("splash-lock");
+    splash.classList.add("is-leaving");
+    setTimeout(() => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      splash.remove();
+    }, LEAVE_TRANSITION_MS);
+  }
+
+  enterBtn.addEventListener("click", close);
+  document.addEventListener("keydown", onKeyDown);
+  autoCloseTimer = setTimeout(close, AUTO_CLOSE_MS);
+  enterBtn.focus({ preventScroll: true });
+
+  if (reduceMotion) return;                              // static splash only
+
+  resize();
+  seed();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  rafId = requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
