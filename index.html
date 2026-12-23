@@ -585,13 +585,13 @@ html.splash-lock, html.splash-lock body{overflow:hidden;}
       <p>- EX : Prof.V.R.Badukale - 8484813834 </p>
       <p>- CR : Prof P.A.Nagmote - 9764695559</p>
       <p><h4>Technical Quiz</h4></p> 
-      <p>- CO : Prof.S.S.Badhe - 84212022405 </p> 
+      <p>- CO : Prof.S.S.Badhe - 8421202405 </p> 
       <p>- EX : Prof.M.A.Kohale - 8080110746</p>
       <p>- CR : Prof.A.S.Kharbade - 9665999233</p>
       <p><h4>Appnexus : App design using AI</h4> <p>Prof.P.S.Judape - 9307240329</p>
       <p><h4>Circuitron : Circuit debugging</h4> <p> Prof.C.G.Gawande - 9096617225</p>
-      <p><h4>ConstructAI : Building Modelling using AI</h4> <p> Prof.A.G.Chandak - 9146063125</p>
-      <p><h4>Neuravision : Poster Presentation using AI</h4> </p><p>Prof.R.R.Rajote - 7057507303</p>
+      <p><h4>ConstructAI : Building Modelling</h4> <p> Prof.A.G.Chandak - 9146063125</p>
+      <p><h4>Neuravision : AI based Poster Design</h4> </p><p>Prof.R.R.Rajote - 7057507303</p>
       
     </div>
   </div>
@@ -668,19 +668,18 @@ html.splash-lock, html.splash-lock body{overflow:hidden;}
       </div>
       <div class="contact-card">
         <h2 style="text-align: center;">Student Coordinators (Registration)</h2>
-        <div class="row">Siya Jadhav (CO) -  <span style="color:green;">9209740339</span></div>
-        <div class="row">Anushka Hingankar (CO) - <span style="color:green;">9699408530</span></div>
-        <div class="row">Chaitali Jadhav (CO) - <span style="color:green;">9529757442</span></div>
-        <div class="row">Ishwari Dhage (CO) - <span style="color:green;">9356979316</span></div>
-        <div class="row">Arya Chaudhari (CO) - <span style="color:green;">9270714125</span></div>
-        <div class="row">Pratham Bhagat (CR) - <span style="color:green;">9209419935</span></div>
-        <div class="row">Ashwin Tiwaskar (CR) - <span style="color:green;">7020250557</span></div>
-        <div class="row">Pranav Gore (CR) - <span style="color:green;">7498092393</span></div>
-        <div class="row">Rushan Zain (CR) - <span style="color:green;">9021015700</span></div>
-        <div class="row">Avnish Raut (EX) - <span style="color:green;">7822047224</span></div>
-        <div class="row">Krushna wakode (EX) - <span style="color:green;">7822938370</span></div>
+        <div class="row">Siya Jadhav (CO) -  <span>9209740339</span></div>
+        <div class="row">Anushka Hingankar (CO) - <span>9699408530</span></div>
+        <div class="row">Chaitali Jadhav (CO) - <span>9529757442</span></div>
+        <div class="row">Ishwari Dhage (CO) - <span>9356979316</span></div>
+        <div class="row">Arya Chaudhari (CO) - <span>9270714125</span></div>
+        <div class="row">Pratham Bhagat (CR) - <span>9209419935</span></div>
+        <div class="row">Ashwin Tiwaskar (CR) - <span>7020250557</span></div>
+        <div class="row">Pranav Gore (CR) - <span>7498092393</span></div>
+        <div class="row">Rushan Zain (CR) - <span>9021015700</span></div>
+        <div class="row">Avnish Raut (EX) - <span>7822047224</span></div>
+        <div class="row">Krushna wakode (EX) - <span>7822938370</span></div>
         
-        <div class="row"><span> EX</span><span>*******</span></div>
       </div>
     </div>
   </div>
@@ -721,11 +720,8 @@ html.splash-lock, html.splash-lock body{overflow:hidden;}
 // Registration fee, identical for every event (branch and open).
 const EVENT_FEE = "Rs.100/-";
 
-// Team size and duration shared by every open event; venue is set per event.
-const OPEN_EVENT_LOGISTICS = Object.freeze({
-  team: "1–2 members",
-  duration: "60 minutes",
-});
+// Team size shared by every open event; duration and venue are set per event.
+const OPEN_EVENT_TEAM = "1–2 members";
 
 const EVENTS = {
   "ce-paper": {tag:"Computer Engineering · Paper Presentation", title:"Computer Engg. Paper Presentation", format:"Individual or team of up to 2. Participants present a technical paper on a topic within computer science and emerging technologies, followed by a Q&A round with the judging panel.", team:"1–2 members", duration:"10 min + 5 min Q&A", venue:"Computer Engg. seminar hall", rules:["Abstract must be submitted in advance for shortlisting.","Presentation limited to 10 minutes, strictly timed.","PowerPoint or PDF only; bring your own laptop as backup.","Plagiarism or previously published papers will be disqualified."]},
@@ -734,10 +730,10 @@ const EVENTS = {
   "cv-quiz": {tag:"Civil Engineering · Quiz", title:"Civil Engg. Technical Quiz", format:"Rounds covering construction materials, surveying, structural concepts and general civil engineering awareness.", team:"2 members per team", duration:"Prelims + finals", venue:"Civil Engg. lab / classroom", rules:["Written prelim round followed by an on-stage final.","No reference books or phones allowed during rounds.","Rapid-fire round decided by buzzer order.","Judges'/quizmaster's decision is final."]},
   "ex-paper": {tag:"Electronics Engineering · Paper Presentation", title:"Electronics Engg. Paper Presentation", format:"Individual or team of up to 2. Present a technical paper on electronics, embedded systems, communication or allied topics.", team:"1–2 members", duration:"10 min + 5 min Q&A", venue:"Electronics Engg. seminar hall", rules:["Abstract must be submitted for shortlisting before the deadline.","10-minute time limit, strictly enforced.","Working models or demos may be shown alongside the paper.","Papers must be the participants' original work."]},
   "ex-quiz": {tag:"Electronics Engineering · Quiz", title:"Electronics Engg. Technical Quiz", format:"Covers circuit theory, semiconductor devices, communication systems and current electronics trends across multiple rounds.", team:"2 members per team", duration:"Prelims + finals", venue:"Electronics Engg. lab / classroom", rules:["Written prelim round; shortlisted teams proceed to the final.","No calculators, phones or notes permitted.","Buzzer round order decided by first correct response.","Quizmaster's ruling on all answers is final."]},
-  "circuit-debug": {tag:"Open Event · Electronics", title:"Circuitron : Circuit Debugging", format:"Participants will be presented with electronic circuits containing intentional faults. They must identify the errors, analyse circuit behaviour, locate faulty components or connections, and implement appropriate corrections to restore the circuit's functionality.", ...OPEN_EVENT_LOGISTICS, venue:"Electronics Lab", rules:["Participants receive a faulty circuit.","Identify the fault or faults.","Diagnose the problem using appropriate testing methods.","Correct the circuit and demonstrate its proper working."]},
-  "poster": {tag:"Open Event · Design", title:"Neuravision : AI based Poster Design", format:"Participants will use AI-based tools and creative design platforms to develop visually appealing and informative posters based on a given theme or technical topic.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab or Classroom", rules:["Participants use AI image-generation and graphic-design tools.","Create a digital poster based on the assigned theme.","Submit the final poster in PDF, PNG, or JPG format.","Provide a brief explanation of the concept and AI tools used."]},
-  "design-sprint": {tag:"Open Event · Design", title:"Appnexus - App design using AI", format:"Participants will use AI-assisted coding platforms, no-code/low-code development tools, UI/UX design platforms, or conventional development technologies.", ...OPEN_EVENT_LOGISTICS, venue:"Computer Lab", rules:["Develop an application prototype using suitable tools.","Integrate AI features wherever relevant.","Prepare the application's interface and workflow.","Demonstrate the working prototype or application."]},
-  "bridge-making": {tag:"Open Event · Civil", title:"ConstructAI - Building Modelling", format:"Participants will design and develop a building model using suitable CAD, BIM, or 3D modeling software. The design should demonstrate architectural creativity, structural understanding, space utilization, and aesthetic appeal.", ...OPEN_EVENT_LOGISTICS, venue:"AutoCAD Lab", rules:["Develop a 3D building model using CAD/BIM software.","Include essential architectural elements.","Demonstrate the building's exterior and interior design.","Present the final model through 3D views or rendered images.","Explain the design concept and its practical applications."]}
+  "circuit-debug": {tag:"Open Event · Electronics", title:"Circuitron : Circuit Debugging", format:"Participants will be presented with electronic circuits containing intentional faults. They must identify the errors, analyse circuit behaviour, locate faulty components or connections, and implement appropriate corrections to restore the circuit's functionality.", team:OPEN_EVENT_TEAM, duration:"30 minutes", venue:"Electronics Lab", rules:["Participants receive a faulty circuit.","Identify the fault or faults.","Diagnose the problem using appropriate testing methods.","Correct the circuit and demonstrate its proper working."]},
+  "poster": {tag:"Open Event · Design", title:"Neuravision : AI based Poster Design", format:"Participants will use AI-based tools and creative design platforms to develop visually appealing and informative posters based on a given theme or technical topic.", team:OPEN_EVENT_TEAM, duration:"15 minutes", venue:"Computer Lab or Classroom", rules:["Participants use AI image-generation and graphic-design tools.","Create a digital poster based on the assigned theme.","Submit the final poster in PDF, PNG, or JPG format.","Provide a brief explanation of the concept and AI tools used."]},
+  "design-sprint": {tag:"Open Event · Design", title:"Appnexus - App design using AI", format:"Participants will use AI-assisted coding platforms, no-code/low-code development tools, UI/UX design platforms, or conventional development technologies.", team:OPEN_EVENT_TEAM, duration:"15 minutes", venue:"Computer Lab", rules:["Develop an application prototype using suitable tools.","Integrate AI features wherever relevant.","Prepare the application's interface and workflow.","Demonstrate the working prototype or application."]},
+  "bridge-making": {tag:"Open Event · Civil", title:"ConstructAI : Building Modelling", format:"Participants will be given five real-world Civil Engineering problems and must independently write effective AI prompts on paper to solve them. The prompts should demonstrate engineering knowledge, technical understanding, logical thinking and the ability to guide AI towards accurate and appropriate solutions.", team:OPEN_EVENT_TEAM, duration:"60 minutes", venue:"AutoCAD Lab", rules:["Participants must attempt all five problems.","Use of mobile phones, laptops or AI tools during the prompt writing is strictly prohibited.","Prompts will be evaluated by entering into a designated AI tool."]}
 };
 
 const OPEN_KEYS = ["circuit-debug","poster","design-sprint","bridge-making"];
