@@ -52,6 +52,7 @@ button{margin-top:18px; font:inherit; font-weight:600; color:#fff; background:va
     <p id="message">This takes a few seconds.</p>
     <dl id="details" hidden>
       <div><dt>Name</dt><dd data-field="name"></dd></div>
+      <div><dt>Role</dt><dd data-field="role"></dd></div>
       <div><dt>Institute</dt><dd data-field="institute"></dd></div>
       <div><dt>Event</dt><dd data-field="event"></dd></div>
       <div><dt>Receipt no.</dt><dd data-field="receipt"></dd></div>
@@ -94,7 +95,7 @@ function show(state, certificate){
 function readCertificate(){
   const params = new URLSearchParams(location.hash.slice(1));
   const read = key => params.get(key) || '';
-  return { name: read('n'), institute: read('i'), event: read('e'), receipt: read('r'), signature: read('s') };
+  return { name: read('n'), institute: read('i'), event: read('e'), receipt: read('r'), role: read('c'), signature: read('s') };
 }
 
 async function isGenuine(certificate){
