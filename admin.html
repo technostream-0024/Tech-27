@@ -91,7 +91,7 @@ main{padding:56px 0 80px;}
 .tab-btn{border:1px solid #D8D0BC; background:#fff; color:var(--text-mute); padding:12px 18px; border-radius:2px; font-size:13px; font-weight:600;}
 .tab-btn.active{background:var(--ink); color:#fff; border-color:var(--ink);}
 
-/* ---- student coordinator certificates ---- */
+/* ---- certificate tabs ---- */
 [hidden]{display:none !important;}
 .cert-toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:22px 0 14px;}
 .cert-toolbar .form-status{flex:1 1 260px;}
@@ -105,7 +105,7 @@ main{padding:56px 0 80px;}
 .cert-panel{display:grid; grid-template-columns:400px 1fr; gap:24px; align-items:start;}
 .cert-controls{display:flex; flex-direction:column; gap:14px; min-width:0;}
 .field{display:flex; flex-direction:column; gap:6px;}
-.field > label, .field > .field-label{font-family:'IBM Plex Mono'; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-mute);}
+.field > .field-label{font-family:'IBM Plex Mono'; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-mute);}
 .field select, .field input[type="file"]{border:1px solid #D8D0BC; border-radius:2px; padding:9px 10px; font:inherit; font-size:13.5px; width:100%; background:#fff;}
 .form-note{font-size:11.5px; color:var(--text-mute);}
 .form-status{font-family:'IBM Plex Mono'; font-size:12.5px; min-height:16px;}
@@ -159,7 +159,7 @@ main{padding:56px 0 80px;}
         <button type="submit" id="loginBtn">Log in</button>
       </form>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="security-note">*********************************************</p>
+      <p class="security-note">This key is checked against the value stored in your Google Apps Script's Script Properties, not against anything stored in this page — so it isn't visible by viewing the page source. Still, treat it like a shared password: only give it to trusted coordinators, and note that this is a lightweight access gate suited to an internal college event, not a full user-account login system.</p>
     </div>
   </div>
 
@@ -173,6 +173,7 @@ main{padding:56px 0 80px;}
       <div class="tab-row" role="tablist">
         <button type="button" class="tab-btn active" role="tab" id="reportsTab" aria-controls="reportsPane" aria-selected="true">Reports</button>
         <button type="button" class="tab-btn" role="tab" id="certsTab" aria-controls="certsPane" aria-selected="false">Student coordinator certificates</button>
+        <button type="button" class="tab-btn" role="tab" id="rankingTab" aria-controls="rankingPane" aria-selected="false">Certificate of Ranking</button>
       </div>
 
       <div id="reportsPane" role="tabpanel" aria-labelledby="reportsTab">
@@ -196,60 +197,8 @@ main{padding:56px 0 80px;}
       <p class="empty-note" id="coordUsageEmptyNote" style="display:none;">No coordinators set up yet.</p>
       </div>
 
-      <div id="certsPane" role="tabpanel" aria-labelledby="certsTab" hidden>
-        <div class="cert-toolbar">
-          <a class="outline-btn" id="coordSheetLink" target="_blank" rel="noopener" hidden>Open Google Sheet ↗</a>
-          <button type="button" class="outline-btn" id="coordReloadBtn">Reload list</button>
-          <span class="form-status" id="coordListStatus" role="status"></span>
-        </div>
-
-        <div class="cert-list-wrap" id="coordListWrap" hidden>
-          <table class="cert-list">
-            <thead><tr><th>Name</th><th>Enrollment No</th><th>Branch</th><th>Semester</th><th>Event</th></tr></thead>
-            <tbody id="coordListBody"></tbody>
-          </table>
-        </div>
-
-        <div class="cert-panel">
-          <div class="cert-controls">
-            <div class="field">
-              <label for="certEventFilter">Event</label>
-              <select id="certEventFilter"></select>
-            </div>
-
-            <div class="field">
-              <label for="certTemplateInput">Certificate template (PNG or JPG image)</label>
-              <input id="certTemplateInput" type="file" accept="image/png,image/jpeg">
-            </div>
-
-            <div class="field">
-              <label for="certFontStyle">Font style (applies to all fields)</label>
-              <select id="certFontStyle">
-                <option value="normal" selected>Normal</option>
-                <option value="bold">Bold</option>
-                <option value="italic">Italic</option>
-                <option value="bolditalic">Bold Italic</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <span class="field-label">Fields to print</span>
-              <p class="form-note">Tick a field, click "Place", then click the preview to drop it. Drag it on the preview to fine-tune the spot.</p>
-              <div id="certFieldList"></div>
-            </div>
-
-            <div class="cert-placing-banner" id="certPlacingBanner" hidden></div>
-            <button type="button" class="cert-generate-btn" id="certGenerateBtn" disabled>Generate certificates PDF ▸</button>
-            <span class="form-status" id="certStatus" role="status"></span>
-            <p class="form-note">The PDF has one page for each row in the list. Scanning the QR code opens a page that confirms the certificate is genuine.</p>
-          </div>
-
-          <div class="cert-preview-wrap">
-            <canvas id="certPreviewCanvas" hidden></canvas>
-            <p class="empty-note" id="certPreviewEmptyNote">Upload a template image to see it here.</p>
-          </div>
-        </div>
-      </div>
+      <div id="certsPane" role="tabpanel" aria-labelledby="certsTab" hidden></div>
+      <div id="rankingPane" role="tabpanel" aria-labelledby="rankingTab" hidden></div>
     </div>
   </div>
 
@@ -257,6 +206,61 @@ main{padding:56px 0 80px;}
     <div class="loading-block">Loading registrations…</div>
   </div>
 </main>
+
+<template id="certPaneTemplate">
+  <div class="cert-toolbar">
+    <a class="outline-btn" data-part="sheetLink" target="_blank" rel="noopener" hidden>Open Google Sheet ↗</a>
+    <button type="button" class="outline-btn" data-part="reloadBtn">Reload list</button>
+    <span class="form-status" data-part="listStatus" role="status"></span>
+  </div>
+
+  <div class="cert-list-wrap" data-part="listWrap" hidden>
+    <table class="cert-list">
+      <thead><tr data-part="listHead"></tr></thead>
+      <tbody data-part="listBody"></tbody>
+    </table>
+  </div>
+
+  <div class="cert-panel">
+    <div class="cert-controls">
+      <label class="field">
+        <span class="field-label">Event</span>
+        <select data-part="eventFilter"></select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Certificate template (PNG or JPG image)</span>
+        <input data-part="templateInput" type="file" accept="image/png,image/jpeg">
+      </label>
+
+      <label class="field">
+        <span class="field-label">Font style (applies to all fields)</span>
+        <select data-part="fontStyle">
+          <option value="normal" selected>Normal</option>
+          <option value="bold">Bold</option>
+          <option value="italic">Italic</option>
+          <option value="bolditalic">Bold Italic</option>
+        </select>
+      </label>
+
+      <div class="field">
+        <span class="field-label">Fields to print</span>
+        <p class="form-note">Tick a field, click "Place", then click the preview to drop it. Drag it on the preview to fine-tune the spot.</p>
+        <div data-part="fieldList"></div>
+      </div>
+
+      <div class="cert-placing-banner" data-part="placingBanner" hidden></div>
+      <button type="button" class="cert-generate-btn" data-part="generateBtn" disabled>Generate certificates PDF ▸</button>
+      <span class="form-status" data-part="generateStatus" role="status"></span>
+      <p class="form-note">The PDF has one page for each row in the list. Scanning the QR code opens a page that confirms the certificate is genuine.</p>
+    </div>
+
+    <div class="cert-preview-wrap">
+      <canvas data-part="previewCanvas" hidden></canvas>
+      <p class="empty-note" data-part="previewEmptyNote">Upload a template image to see it here.</p>
+    </div>
+  </div>
+</template>
 
 <script>
 /* ------------------------------------------------------------------
@@ -338,7 +342,8 @@ loginForm.addEventListener('submit', async (e) => {
 document.getElementById('logoutBtn').addEventListener('click', () => {
   allRows = [];
   adminKeyValue = '';
-  resetCoordinatorCertificates();
+  studentCoordinatorPane.reset();
+  rankingPane.reset();
   showAdminTab('reports');
   document.getElementById('adminKey').value = '';
   dashboardView.style.display = 'none';
@@ -528,92 +533,50 @@ function generateCombinedPDF(){
   doc.save('Technostream_Combined_Report.pdf');
 }
 
-/* ---------------- Tabs ---------------- */
-const ADMIN_TABS = {
-  reports: { tab: document.getElementById('reportsTab'), pane: document.getElementById('reportsPane') },
-  certs: { tab: document.getElementById('certsTab'), pane: document.getElementById('certsPane') }
-};
-
-function showAdminTab(activeName){
-  Object.entries(ADMIN_TABS).forEach(([name, { tab, pane }]) => {
-    const isActive = name === activeName;
-    tab.classList.toggle('active', isActive);
-    tab.setAttribute('aria-selected', String(isActive));
-    pane.hidden = !isActive;
-  });
-}
-
-ADMIN_TABS.reports.tab.addEventListener('click', () => showAdminTab('reports'));
-ADMIN_TABS.certs.tab.addEventListener('click', () => {
-  showAdminTab('certs');
-  loadStudentCoordinators();
-});
-
-/* ---------------- Student coordinator certificates ----------------
-   Names come from the "EventStudentCoordinators" sheet. The backend signs
-   each certificate, so its QR code can be checked on verify.html.
+/* ---------------- Certificates ----------------
+   The student coordinator and ranking tabs work the same way: the backend
+   returns a list of signed certificates, and the admin places its fields on
+   a template image. createCertificatePane() builds one such tab.
    Field positions and sizes are in template pixels. The PDF page uses the
    same units, so the preview and the PDF match.
--------------------------------------------------------------------*/
+-------------------------------------------------*/
 
 /* Public page that a certificate's QR code opens. Printed certificates keep
    pointing here, so this address must stay live after the event. */
 const CERT_VERIFY_PAGE_URL = "https://technostream-0024.github.io/Tech-27/verify.html";
 
-const CERT_FIELDS = [
-  { key: 'name',       label: 'Coordinator Name', required: true, defaultSize: 30, defaultColor: '#0B1F3A' },
-  { key: 'role',       label: 'Role (Student Coordinator)', defaultSize: 16, defaultColor: '#0B1F3A' },
-  { key: 'event',      label: 'Event Name',       defaultSize: 16, defaultColor: '#B5602C' },
-  { key: 'branch',     label: 'Branch',           defaultSize: 12, defaultColor: '#5B6472' },
-  { key: 'semester',   label: 'Semester',         defaultSize: 12, defaultColor: '#5B6472' },
-  { key: 'enrollment', label: 'Enrollment No.',   defaultSize: 12, defaultColor: '#5B6472' },
-  { key: 'qr',         label: 'Verification QR',  defaultSize: 11, isQr: true, defaultOn: true }
-];
+/* Short QR parameter names, as read by verify.html. */
+const CERT_VERIFY_PARAMS = { n: 'name', i: 'institute', e: 'event', r: 'receipt', c: 'role', k: 'rank', s: 'signature' };
+
 const CERT_FONT_SIZE = { min: 6, max: 400 };
 const CERT_QR_PERCENT = { min: 8, max: 30 }; // of the template's longer side
 const CERT_QR_QUIET_ZONE = 4; // blank modules scanners need around the code
 const CERT_PREVIEW_MAX_WIDTH = 720;
 const CERT_GRAB_RADIUS = 16;
+const CERT_QR_FIELD = { key: 'qr', label: 'Verification QR', defaultSize: 11, isQr: true, defaultOn: true };
 
-const certSettings = Object.fromEntries(CERT_FIELDS.map(field => [field.key, {
-  enabled: Boolean(field.required || field.defaultOn),
-  position: null,
-  size: field.defaultSize,
-  color: field.defaultColor
-}]));
+const officialEventTitles = new Set(Object.values(EVENTS).map(ev => ev.title));
 
-let studentCoordinators = [];
-let latestCoordinatorRequest = 0;
-let certTemplate = null;  // { image, dataUrl, width, height }
-let certScale = 1;        // preview pixels per template pixel
-let certPlacingKey = null;
-let certDraggingKey = null;
-let certGenerating = false;
-
-const coordListStatus = document.getElementById('coordListStatus');
-const coordListWrap = document.getElementById('coordListWrap');
-const coordListBody = document.getElementById('coordListBody');
-const coordSheetLink = document.getElementById('coordSheetLink');
-const coordReloadBtn = document.getElementById('coordReloadBtn');
-const certEventFilter = document.getElementById('certEventFilter');
-const certTemplateInput = document.getElementById('certTemplateInput');
-const certFontStyle = document.getElementById('certFontStyle');
-const certFieldList = document.getElementById('certFieldList');
-const certPlacingBanner = document.getElementById('certPlacingBanner');
-const certGenerateBtn = document.getElementById('certGenerateBtn');
-const certStatus = document.getElementById('certStatus');
-const certCanvas = document.getElementById('certPreviewCanvas');
-const certCtx = certCanvas.getContext('2d');
-const certPreviewEmptyNote = document.getElementById('certPreviewEmptyNote');
+function clamp(value, min, max){
+  return Math.max(min, Math.min(max, value));
+}
 
 function setStatus(element, text, type = ''){
   element.textContent = text;
   element.className = ('form-status ' + type).trim();
 }
 
-/* ---- Coordinator list ---- */
-async function fetchStudentCoordinators(){
-  const query = new URLSearchParams({ action: 'studentCoordinatorCertificates', key: adminKeyValue });
+function readFileAsDataUrl(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function fetchCertificates(action){
+  const query = new URLSearchParams({ action, key: adminKeyValue });
   const res = await fetch(SHEET_WEB_APP_URL + '?' + query, { cache: 'no-store' });
   if(!res.ok) throw new Error('HTTP ' + res.status);
 
@@ -626,232 +589,13 @@ async function fetchStudentCoordinators(){
   return data;
 }
 
-async function loadStudentCoordinators(){
-  const requestId = ++latestCoordinatorRequest;
-  coordReloadBtn.disabled = true;
-  setStatus(coordListStatus, 'Loading student coordinators…');
-
-  try {
-    const data = await fetchStudentCoordinators();
-    if(requestId !== latestCoordinatorRequest) return; // logged out or reloaded meanwhile
-    studentCoordinators = data.certificates;
-    coordSheetLink.href = data.sheetUrl;
-    coordSheetLink.hidden = false;
-    showCoordinatorCount(data.incompleteRows);
-  } catch(err){
-    if(requestId !== latestCoordinatorRequest) return;
-    studentCoordinators = [];
-    setStatus(coordListStatus, 'Could not load the list: ' + err.message, 'err');
-  }
-  coordReloadBtn.disabled = false;
-  renderEventFilter();
-  renderCoordinatorSelection();
-}
-
-function showCoordinatorCount(incompleteRows){
-  if(incompleteRows.length){
-    setStatus(coordListStatus, 'Skipped sheet row(s) ' + incompleteRows.join(', ') + ' because the name or event is empty.', 'err');
-  } else if(studentCoordinators.length){
-    setStatus(coordListStatus, studentCoordinators.length + ' student coordinator(s) in the sheet.', 'ok');
-  } else {
-    setStatus(coordListStatus, 'No names yet. Add them to the EventStudentCoordinators sheet, then click "Reload list".');
-  }
-}
-
-function renderEventFilter(){
-  const previous = certEventFilter.value;
-  const events = [...new Set(studentCoordinators.map(c => c.event))].sort();
-  certEventFilter.replaceChildren(new Option('All events', ''), ...events.map(event => new Option(event, event)));
-  if(events.includes(previous)) certEventFilter.value = previous;
-}
-
-function selectedCoordinators(){
-  const event = certEventFilter.value;
-  return event ? studentCoordinators.filter(c => c.event === event) : studentCoordinators;
-}
-
-/* The certificate prints the event exactly as typed in the sheet, so point out names that look wrong. */
-const officialEventTitles = new Set(Object.values(EVENTS).map(ev => ev.title));
-
-function coordinatorRow(coordinator){
-  const row = document.createElement('tr');
-  ['name', 'enrollment', 'branch', 'semester', 'event'].forEach(key => {
-    row.insertCell().textContent = coordinator[key];
+function certVerifyUrl(certificate){
+  const params = new URLSearchParams();
+  Object.entries(CERT_VERIFY_PARAMS).forEach(([param, key]) => {
+    if(certificate[key]) params.set(param, certificate[key]);
   });
-  if(!officialEventTitles.has(coordinator.event)){
-    const warning = document.createElement('span');
-    warning.className = 'event-warning';
-    warning.textContent = 'Differs from the event name on the site';
-    row.lastElementChild.appendChild(warning);
-  }
-  return row;
-}
-
-function renderCoordinatorSelection(){
-  const coordinators = selectedCoordinators();
-  coordListBody.replaceChildren(...coordinators.map(coordinatorRow));
-  coordListWrap.hidden = coordinators.length === 0;
-  redrawCertPreview();
-  updateCertGenerateButton();
-}
-
-function resetCoordinatorCertificates(){
-  latestCoordinatorRequest++; // ignore any answer still on its way
-  studentCoordinators = [];
-  coordReloadBtn.disabled = false;
-  coordSheetLink.hidden = true;
-  setStatus(coordListStatus, '');
-  setStatus(certStatus, '');
-  renderEventFilter();
-  renderCoordinatorSelection();
-}
-
-coordReloadBtn.addEventListener('click', loadStudentCoordinators);
-certEventFilter.addEventListener('change', renderCoordinatorSelection);
-
-/* ---- Field settings ---- */
-function clamp(value, min, max){
-  return Math.max(min, Math.min(max, value));
-}
-
-function createCertFieldRow(field){
-  const settings = certSettings[field.key];
-  const limits = field.isQr ? CERT_QR_PERCENT : CERT_FONT_SIZE;
-  const row = document.createElement('div');
-  row.className = 'cert-field-row';
-  row.dataset.field = field.key;
-  row.innerHTML = `
-    <label class="cert-checkbox">
-      <input type="checkbox" ${settings.enabled ? 'checked' : ''} ${field.required ? 'disabled' : ''}>
-      ${field.label}${field.required ? ' (required)' : ''}
-    </label>
-    <div class="cert-field-controls">
-      <label>${field.isQr ? 'Size %' : 'Size'} <input type="number" value="${settings.size}" min="${limits.min}" max="${limits.max}"></label>
-      ${field.isQr ? '' : `<input type="color" value="${settings.color}" aria-label="${field.label} color">`}
-      <button type="button" class="cert-place-btn">Place ▸</button>
-      <span class="cert-field-status"></span>
-    </div>`;
-
-  row.querySelector('[type="checkbox"]').addEventListener('change', e => {
-    settings.enabled = e.target.checked;
-    settings.position = settings.enabled && field.isQr ? defaultQrPosition() : null;
-    if(!settings.enabled && certPlacingKey === field.key) certPlacingKey = null;
-    refreshCertDesigner();
-  });
-  row.querySelector('[type="number"]').addEventListener('input', e => {
-    const size = parseFloat(e.target.value);
-    if(!Number.isFinite(size)) return;
-    settings.size = clamp(size, limits.min, limits.max);
-    redrawCertPreview();
-  });
-  row.querySelector('[type="color"]')?.addEventListener('input', e => {
-    settings.color = e.target.value;
-    redrawCertPreview();
-  });
-  row.querySelector('.cert-place-btn').addEventListener('click', () => {
-    certPlacingKey = certPlacingKey === field.key ? null : field.key;
-    refreshCertDesigner();
-  });
-  return row;
-}
-
-function updateCertFieldRow(row){
-  const key = row.dataset.field;
-  const { enabled, position } = certSettings[key];
-  const placeBtn = row.querySelector('.cert-place-btn');
-  const status = row.querySelector('.cert-field-status');
-
-  row.querySelectorAll('.cert-field-controls input').forEach(input => { input.disabled = !enabled; });
-  placeBtn.disabled = !enabled || !certTemplate;
-  placeBtn.classList.toggle('active', certPlacingKey === key);
-  status.textContent = !enabled ? 'Off' : position ? 'Placed ✓' : 'Not placed';
-  status.classList.toggle('placed', Boolean(enabled && position));
-}
-
-function updateCertGenerateButton(){
-  const allPlaced = CERT_FIELDS.every(({ key }) => !certSettings[key].enabled || certSettings[key].position);
-  certGenerateBtn.disabled = certGenerating || !certTemplate || !allPlaced || selectedCoordinators().length === 0;
-}
-
-function refreshCertDesigner(){
-  certFieldList.querySelectorAll('.cert-field-row').forEach(updateCertFieldRow);
-  certPlacingBanner.hidden = !certPlacingKey;
-  if(certPlacingKey){
-    const { label } = CERT_FIELDS.find(field => field.key === certPlacingKey);
-    certPlacingBanner.textContent = 'Click on the preview to place: ' + label;
-  }
-  redrawCertPreview();
-  updateCertGenerateButton();
-}
-
-/* ---- Template ---- */
-function readFileAsDataUrl(file){
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
-certTemplateInput.addEventListener('change', async () => {
-  const file = certTemplateInput.files[0];
-  if(!file) return;
-
-  try {
-    const dataUrl = await readFileAsDataUrl(file);
-    const image = new Image();
-    image.src = dataUrl;
-    await image.decode();
-    certTemplate = { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight };
-  } catch(err){
-    setStatus(certStatus, 'Could not open this image. Please use a PNG or JPG file.', 'err');
-    return;
-  }
-
-  CERT_FIELDS.forEach(({ key, isQr }) => {
-    certSettings[key].position = isQr && certSettings[key].enabled ? defaultQrPosition() : null;
-  });
-  certPlacingKey = null;
-  certScale = Math.min(1, CERT_PREVIEW_MAX_WIDTH / certTemplate.width);
-  certCanvas.width = Math.round(certTemplate.width * certScale);
-  certCanvas.height = Math.round(certTemplate.height * certScale);
-  certCanvas.hidden = false;
-  certPreviewEmptyNote.hidden = true;
-  setStatus(certStatus, '');
-  refreshCertDesigner();
-});
-
-/* ---- Verification QR ---- */
-
-/** Bottom-right corner, with a small margin. */
-function defaultQrPosition(){
-  if(!certTemplate) return null;
-  const { width, height } = certTemplate;
-  const offset = Math.max(width, height) * (certSettings.qr.size / 2 + 3) / 100;
-  return { x: width - offset, y: height - offset };
-}
-
-/** Square that the QR occupies, quiet zone included, kept fully on the page. */
-function certQrBox(){
-  const { width, height } = certTemplate;
-  const { position, size: percent } = certSettings.qr;
-  const size = Math.min(Math.max(width, height) * percent / 100, width, height);
-  return {
-    x: clamp(position.x - size / 2, 0, width - size),
-    y: clamp(position.y - size / 2, 0, height - size),
-    size
-  };
-}
-
-function certVerifyUrl(coordinator){
   // After '#', so personal details are not sent to the web host or its logs.
-  return CERT_VERIFY_PAGE_URL + '#' + new URLSearchParams({
-    n: coordinator.name,
-    e: coordinator.event,
-    c: coordinator.role,
-    s: coordinator.signature
-  });
+  return CERT_VERIFY_PAGE_URL + '#' + params;
 }
 
 /** Calls fillRect(x, y, width, height) for each horizontal run of dark modules. */
@@ -876,164 +620,491 @@ function forEachQrRun(text, box, fillRect){
   }
 }
 
-/* ---- Preview ---- */
-function placedCertFields(){
-  return CERT_FIELDS.filter(({ key }) => certSettings[key].enabled && certSettings[key].position);
-}
+/**
+ * Builds a certificate tab inside `pane` and returns { load, reset }.
+ *   action      backend action that returns the signed certificates
+ *   columns     [certificate key, heading] pairs for the list
+ *   fields      text fields that can be printed; the QR is added to them
+ *   emptyText   shown when the backend has no certificates to make
+ *   countText   (certificates) => summary shown above the list
+ *   problemText (data) => message about entries the backend skipped, or ''
+ *   filePrefix  start of the PDF's file name
+ */
+function createCertificatePane(pane, { action, columns, fields, emptyText, countText, problemText, filePrefix }){
+  pane.append(document.getElementById('certPaneTemplate').content.cloneNode(true));
+  const part = name => pane.querySelector(`[data-part="${name}"]`);
 
-function drawPreviewText(field, text){
-  const { position, size, color } = certSettings[field.key];
-  const x = position.x * certScale;
-  const y = position.y * certScale;
-  const fontSize = Math.max(6, size * certScale);
-  const style = certFontStyle.value;
-  const slant = style.includes('italic') ? 'italic ' : '';
-  const weight = style.includes('bold') ? 'bold ' : '';
+  const sheetLink = part('sheetLink');
+  const reloadBtn = part('reloadBtn');
+  const listStatus = part('listStatus');
+  const listWrap = part('listWrap');
+  const listBody = part('listBody');
+  const eventFilter = part('eventFilter');
+  const templateInput = part('templateInput');
+  const fontStyle = part('fontStyle');
+  const fieldList = part('fieldList');
+  const placingBanner = part('placingBanner');
+  const generateBtn = part('generateBtn');
+  const generateStatus = part('generateStatus');
+  const canvas = part('previewCanvas');
+  const ctx = canvas.getContext('2d');
+  const previewEmptyNote = part('previewEmptyNote');
 
-  certCtx.font = slant + weight + fontSize + 'px Helvetica, Arial, sans-serif';
-  certCtx.textAlign = 'center';
-  certCtx.textBaseline = 'middle';
-  certCtx.fillStyle = color;
-  certCtx.fillText(text, x, y);
+  const allFields = [...fields, CERT_QR_FIELD];
+  const settings = Object.fromEntries(allFields.map(field => [field.key, {
+    enabled: Boolean(field.required || field.defaultOn),
+    position: null,
+    size: field.defaultSize,
+    color: field.defaultColor
+  }]));
 
-  const width = certCtx.measureText(text).width;
-  certCtx.strokeStyle = color;
-  certCtx.setLineDash([3, 3]);
-  certCtx.strokeRect(x - width / 2 - 4, y - fontSize / 2 - 4, width + 8, fontSize + 8);
-  certCtx.setLineDash([]);
-}
+  let certificates = [];
+  let latestRequest = 0;
+  let template = null;  // { image, dataUrl, width, height }
+  let scale = 1;        // preview pixels per template pixel
+  let placingKey = null;
+  let draggingKey = null;
+  let generating = false;
 
-function drawPreviewQr(){
-  const box = certQrBox();
-  certCtx.save();
-  certCtx.scale(certScale, certScale);
-  certCtx.fillStyle = '#FFFFFF';
-  certCtx.fillRect(box.x, box.y, box.size, box.size);
-  certCtx.fillStyle = '#000000';
-  if(typeof qrcode === 'function') forEachQrRun(CERT_VERIFY_PAGE_URL, box, (...rect) => certCtx.fillRect(...rect));
-  certCtx.restore();
-}
+  /* ---- Certificate list ---- */
+  async function load(){
+    const requestId = ++latestRequest;
+    reloadBtn.disabled = true;
+    setStatus(listStatus, 'Loading…');
 
-function redrawCertPreview(){
-  if(!certTemplate) return;
-  certCtx.clearRect(0, 0, certCanvas.width, certCanvas.height);
-  certCtx.drawImage(certTemplate.image, 0, 0, certCanvas.width, certCanvas.height);
-
-  const sample = selectedCoordinators()[0] || {};
-  placedCertFields().forEach(field => {
-    if(field.isQr) drawPreviewQr();
-    else drawPreviewText(field, sample[field.key] || field.label);
-  });
-}
-certFontStyle.addEventListener('change', redrawCertPreview);
-
-/** Pointer position in template pixels, kept on the page. */
-function templatePoint(event){
-  const rect = certCanvas.getBoundingClientRect();
-  return {
-    x: clamp((event.clientX - rect.left) / rect.width, 0, 1) * certTemplate.width,
-    y: clamp((event.clientY - rect.top) / rect.height, 0, 1) * certTemplate.height
-  };
-}
-
-function certFieldAt(point){
-  return placedCertFields().find(field => {
-    if(field.isQr){
-      const box = certQrBox();
-      return point.x >= box.x && point.x <= box.x + box.size && point.y >= box.y && point.y <= box.y + box.size;
+    try {
+      const data = await fetchCertificates(action);
+      if(requestId !== latestRequest) return; // logged out or reloaded meanwhile
+      certificates = data.certificates;
+      sheetLink.href = data.sheetUrl;
+      sheetLink.hidden = false;
+      showListSummary(problemText(data));
+    } catch(err){
+      if(requestId !== latestRequest) return;
+      certificates = [];
+      setStatus(listStatus, 'Could not load the list: ' + err.message, 'err');
     }
-    const { position } = certSettings[field.key];
-    return Math.hypot(point.x - position.x, point.y - position.y) * certScale <= CERT_GRAB_RADIUS;
+    reloadBtn.disabled = false;
+    renderEventFilter();
+    renderSelection();
+  }
+
+  function showListSummary(problem){
+    if(problem) setStatus(listStatus, problem, 'err');
+    else if(certificates.length) setStatus(listStatus, countText(certificates), 'ok');
+    else setStatus(listStatus, emptyText);
+  }
+
+  function reset(){
+    latestRequest++; // ignore any answer still on its way
+    certificates = [];
+    reloadBtn.disabled = false;
+    sheetLink.hidden = true;
+    setStatus(listStatus, '');
+    setStatus(generateStatus, '');
+    renderEventFilter();
+    renderSelection();
+  }
+
+  function renderEventFilter(){
+    const previous = eventFilter.value;
+    const events = [...new Set(certificates.map(c => c.event))].sort();
+    eventFilter.replaceChildren(new Option('All events', ''), ...events.map(event => new Option(event, event)));
+    if(events.includes(previous)) eventFilter.value = previous;
+  }
+
+  function selectedCertificates(){
+    const event = eventFilter.value;
+    return event ? certificates.filter(c => c.event === event) : certificates;
+  }
+
+  function listRow(certificate){
+    const row = document.createElement('tr');
+    columns.forEach(([key]) => {
+      const cell = row.insertCell();
+      cell.textContent = certificate[key];
+      // The certificate prints the event exactly as typed in the sheet, so point out names that look wrong.
+      if(key === 'event' && !officialEventTitles.has(certificate.event)){
+        const warning = document.createElement('span');
+        warning.className = 'event-warning';
+        warning.textContent = 'Differs from the event name on the site';
+        cell.appendChild(warning);
+      }
+    });
+    return row;
+  }
+
+  function renderSelection(){
+    const selected = selectedCertificates();
+    listBody.replaceChildren(...selected.map(listRow));
+    listWrap.hidden = selected.length === 0;
+    redrawPreview();
+    updateGenerateButton();
+  }
+
+  /* ---- Field settings ---- */
+  function createFieldRow(field){
+    const fieldSettings = settings[field.key];
+    const limits = field.isQr ? CERT_QR_PERCENT : CERT_FONT_SIZE;
+    const row = document.createElement('div');
+    row.className = 'cert-field-row';
+    row.dataset.field = field.key;
+    row.innerHTML = `
+      <label class="cert-checkbox">
+        <input type="checkbox" ${fieldSettings.enabled ? 'checked' : ''} ${field.required ? 'disabled' : ''}>
+        ${field.label}${field.required ? ' (required)' : ''}
+      </label>
+      <div class="cert-field-controls">
+        <label>${field.isQr ? 'Size %' : 'Size'} <input type="number" value="${fieldSettings.size}" min="${limits.min}" max="${limits.max}"></label>
+        ${field.isQr ? '' : `<input type="color" value="${fieldSettings.color}" aria-label="${field.label} color">`}
+        <button type="button" class="cert-place-btn">Place ▸</button>
+        <span class="cert-field-status"></span>
+      </div>`;
+
+    row.querySelector('[type="checkbox"]').addEventListener('change', e => {
+      fieldSettings.enabled = e.target.checked;
+      fieldSettings.position = fieldSettings.enabled && field.isQr ? defaultQrPosition() : null;
+      if(!fieldSettings.enabled && placingKey === field.key) placingKey = null;
+      refreshDesigner();
+    });
+    row.querySelector('[type="number"]').addEventListener('input', e => {
+      const size = parseFloat(e.target.value);
+      if(!Number.isFinite(size)) return;
+      fieldSettings.size = clamp(size, limits.min, limits.max);
+      redrawPreview();
+    });
+    row.querySelector('[type="color"]')?.addEventListener('input', e => {
+      fieldSettings.color = e.target.value;
+      redrawPreview();
+    });
+    row.querySelector('.cert-place-btn').addEventListener('click', () => {
+      placingKey = placingKey === field.key ? null : field.key;
+      refreshDesigner();
+    });
+    return row;
+  }
+
+  function updateFieldRow(row){
+    const key = row.dataset.field;
+    const { enabled, position } = settings[key];
+    const placeBtn = row.querySelector('.cert-place-btn');
+    const status = row.querySelector('.cert-field-status');
+
+    row.querySelectorAll('.cert-field-controls input').forEach(input => { input.disabled = !enabled; });
+    placeBtn.disabled = !enabled || !template;
+    placeBtn.classList.toggle('active', placingKey === key);
+    status.textContent = !enabled ? 'Off' : position ? 'Placed ✓' : 'Not placed';
+    status.classList.toggle('placed', Boolean(enabled && position));
+  }
+
+  function updateGenerateButton(){
+    const allPlaced = Object.values(settings).every(({ enabled, position }) => !enabled || position);
+    generateBtn.disabled = generating || !template || !allPlaced || selectedCertificates().length === 0;
+  }
+
+  function refreshDesigner(){
+    fieldList.querySelectorAll('.cert-field-row').forEach(updateFieldRow);
+    placingBanner.hidden = !placingKey;
+    if(placingKey){
+      const { label } = allFields.find(field => field.key === placingKey);
+      placingBanner.textContent = 'Click on the preview to place: ' + label;
+    }
+    redrawPreview();
+    updateGenerateButton();
+  }
+
+  /* ---- Template ---- */
+  async function openTemplate(file){
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const image = new Image();
+      image.src = dataUrl;
+      await image.decode();
+      template = { image, dataUrl, width: image.naturalWidth, height: image.naturalHeight };
+    } catch(err){
+      setStatus(generateStatus, 'Could not open this image. Please use a PNG or JPG file.', 'err');
+      return;
+    }
+
+    allFields.forEach(({ key, isQr }) => {
+      settings[key].position = isQr && settings[key].enabled ? defaultQrPosition() : null;
+    });
+    placingKey = null;
+    scale = Math.min(1, CERT_PREVIEW_MAX_WIDTH / template.width);
+    canvas.width = Math.round(template.width * scale);
+    canvas.height = Math.round(template.height * scale);
+    canvas.hidden = false;
+    previewEmptyNote.hidden = true;
+    setStatus(generateStatus, '');
+    refreshDesigner();
+  }
+
+  /* ---- Verification QR ---- */
+
+  /** Bottom-right corner, with a small margin. */
+  function defaultQrPosition(){
+    if(!template) return null;
+    const { width, height } = template;
+    const offset = Math.max(width, height) * (settings.qr.size / 2 + 3) / 100;
+    return { x: width - offset, y: height - offset };
+  }
+
+  /** Square that the QR occupies, quiet zone included, kept fully on the page. */
+  function qrBox(){
+    const { width, height } = template;
+    const { position, size: percent } = settings.qr;
+    const size = Math.min(Math.max(width, height) * percent / 100, width, height);
+    return {
+      x: clamp(position.x - size / 2, 0, width - size),
+      y: clamp(position.y - size / 2, 0, height - size),
+      size
+    };
+  }
+
+  /* ---- Preview ---- */
+  function placedFields(){
+    return allFields.filter(({ key }) => settings[key].enabled && settings[key].position);
+  }
+
+  function drawPreviewText(field, text){
+    const { position, size, color } = settings[field.key];
+    const x = position.x * scale;
+    const y = position.y * scale;
+    const fontSize = Math.max(6, size * scale);
+    const slant = fontStyle.value.includes('italic') ? 'italic ' : '';
+    const weight = fontStyle.value.includes('bold') ? 'bold ' : '';
+
+    ctx.font = slant + weight + fontSize + 'px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+
+    const width = ctx.measureText(text).width;
+    ctx.strokeStyle = color;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeRect(x - width / 2 - 4, y - fontSize / 2 - 4, width + 8, fontSize + 8);
+    ctx.setLineDash([]);
+  }
+
+  function drawPreviewQr(){
+    const box = qrBox();
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(box.x, box.y, box.size, box.size);
+    ctx.fillStyle = '#000000';
+    if(typeof qrcode === 'function') forEachQrRun(CERT_VERIFY_PAGE_URL, box, (...rect) => ctx.fillRect(...rect));
+    ctx.restore();
+  }
+
+  function redrawPreview(){
+    if(!template) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(template.image, 0, 0, canvas.width, canvas.height);
+
+    const sample = selectedCertificates()[0] || {};
+    placedFields().forEach(field => {
+      if(field.isQr) drawPreviewQr();
+      else drawPreviewText(field, sample[field.key] || field.label);
+    });
+  }
+
+  /** Pointer position in template pixels, kept on the page. */
+  function templatePoint(event){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: clamp((event.clientX - rect.left) / rect.width, 0, 1) * template.width,
+      y: clamp((event.clientY - rect.top) / rect.height, 0, 1) * template.height
+    };
+  }
+
+  function fieldAt(point){
+    return placedFields().find(field => {
+      if(field.isQr){
+        const box = qrBox();
+        return point.x >= box.x && point.x <= box.x + box.size && point.y >= box.y && point.y <= box.y + box.size;
+      }
+      const { position } = settings[field.key];
+      return Math.hypot(point.x - position.x, point.y - position.y) * scale <= CERT_GRAB_RADIUS;
+    });
+  }
+
+  /* ---- PDF ---- */
+  function drawPdfQr(doc, certificate){
+    const box = qrBox();
+    doc.setFillColor('#FFFFFF');
+    doc.rect(box.x, box.y, box.size, box.size, 'F');
+    doc.setFillColor('#000000');
+    forEachQrRun(certVerifyUrl(certificate), box, (...rect) => doc.rect(...rect, 'F'));
+  }
+
+  function drawPdfField(doc, field, certificate){
+    if(field.isQr){ drawPdfQr(doc, certificate); return; }
+    const { position, size, color } = settings[field.key];
+    doc.setFont('helvetica', fontStyle.value);
+    doc.setFontSize(size);
+    doc.setTextColor(color);
+    doc.text(certificate[field.key], position.x, position.y, { align: 'center', baseline: 'middle' });
+  }
+
+  function buildPdf(selected){
+    if(settings.qr.enabled && typeof qrcode !== 'function'){
+      throw new Error('the QR code library did not load. Check your internet connection and refresh.');
+    }
+    const { jsPDF } = window.jspdf;
+    const { width, height, dataUrl } = template;
+    const orientation = width >= height ? 'landscape' : 'portrait';
+    const doc = new jsPDF({ unit: 'pt', format: [width, height], orientation });
+
+    selected.forEach((certificate, i) => {
+      if(i > 0) doc.addPage([width, height], orientation);
+      doc.addImage(dataUrl, 'JPEG', 0, 0, width, height, 'certificate-template'); // the alias stores the image once
+      placedFields().forEach(field => drawPdfField(doc, field, certificate));
+    });
+    return doc;
+  }
+
+  async function generatePdf(){
+    const selected = selectedCertificates();
+    const eventName = eventFilter.value || 'All_Events';
+
+    generating = true;
+    updateGenerateButton();
+    setStatus(generateStatus, 'Generating ' + selected.length + ' certificate(s)…');
+    await new Promise(resolve => setTimeout(resolve)); // let the status appear before the heavy work
+
+    try {
+      const safeName = eventName.replace(/[^a-z0-9]+/gi, '_');
+      buildPdf(selected).save(filePrefix + '_' + safeName + '_Certificates.pdf');
+      setStatus(generateStatus, 'Done. ' + selected.length + ' certificate(s) generated.', 'ok');
+    } catch(err){
+      console.error(err);
+      setStatus(generateStatus, 'Could not generate certificates: ' + err.message, 'err');
+    } finally {
+      generating = false;
+      updateGenerateButton();
+    }
+  }
+
+  /* ---- Events ---- */
+  reloadBtn.addEventListener('click', load);
+  eventFilter.addEventListener('change', renderSelection);
+  fontStyle.addEventListener('change', redrawPreview);
+  generateBtn.addEventListener('click', generatePdf);
+  templateInput.addEventListener('change', () => {
+    const file = templateInput.files[0];
+    if(file) openTemplate(file);
+  });
+
+  canvas.addEventListener('pointerdown', e => {
+    const point = templatePoint(e);
+    if(placingKey){
+      draggingKey = placingKey;
+      settings[placingKey].position = point;
+      placingKey = null;
+    } else {
+      draggingKey = fieldAt(point)?.key || null;
+    }
+    if(!draggingKey) return;
+    canvas.setPointerCapture(e.pointerId); // keeps the drag alive outside the preview
+    refreshDesigner();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const point = templatePoint(e);
+    if(draggingKey){
+      settings[draggingKey].position = point;
+      redrawPreview();
+      return;
+    }
+    canvas.style.cursor = placingKey ? 'crosshair' : fieldAt(point) ? 'grab' : 'default';
+  });
+
+  ['pointerup', 'pointercancel'].forEach(type => {
+    canvas.addEventListener(type, () => { draggingKey = null; });
+  });
+
+  part('listHead').append(...columns.map(([, heading]) => {
+    const cell = document.createElement('th');
+    cell.textContent = heading;
+    return cell;
+  }));
+  fieldList.append(...allFields.map(createFieldRow));
+  renderEventFilter();
+  refreshDesigner();
+  return { load, reset };
+}
+
+/* Names come from the "EventStudentCoordinators" sheet. */
+const studentCoordinatorPane = createCertificatePane(document.getElementById('certsPane'), {
+  action: 'studentCoordinatorCertificates',
+  columns: [
+    ['name', 'Name'], ['enrollment', 'Enrollment No'], ['branch', 'Branch'], ['semester', 'Semester'], ['event', 'Event']
+  ],
+  fields: [
+    { key: 'name',       label: 'Coordinator Name', required: true, defaultSize: 30, defaultColor: '#0B1F3A' },
+    { key: 'role',       label: 'Role (Student Coordinator)', defaultSize: 16, defaultColor: '#0B1F3A' },
+    { key: 'event',      label: 'Event Name',       defaultSize: 16, defaultColor: '#B5602C' },
+    { key: 'branch',     label: 'Branch',           defaultSize: 12, defaultColor: '#5B6472' },
+    { key: 'semester',   label: 'Semester',         defaultSize: 12, defaultColor: '#5B6472' },
+    { key: 'enrollment', label: 'Enrollment No.',   defaultSize: 12, defaultColor: '#5B6472' }
+  ],
+  emptyText: 'No names yet. Add them to the EventStudentCoordinators sheet, then click "Reload list".',
+  countText: certificates => certificates.length + ' student coordinator(s) in the sheet.',
+  problemText: ({ incompleteRows }) => incompleteRows.length
+    ? 'Skipped sheet row(s) ' + incompleteRows.join(', ') + ' because the name or event is empty.'
+    : '',
+  filePrefix: 'Technostream_Student_Coordinators'
+});
+
+/* Ranks are chosen by teacher coordinators in coordinator.html. */
+const rankingPane = createCertificatePane(document.getElementById('rankingPane'), {
+  action: 'rankingCertificates',
+  columns: [
+    ['event', 'Event'], ['rank', 'Rank'], ['name', 'Name'], ['institute', 'Institute'], ['receipt', 'Receipt No']
+  ],
+  fields: [
+    { key: 'name',       label: 'Student Name',   required: true, defaultSize: 30, defaultColor: '#0B1F3A' },
+    { key: 'rank',       label: 'Rank (First, Second, Third)', required: true, defaultSize: 20, defaultColor: '#B5602C' },
+    { key: 'event',      label: 'Event Name',     defaultSize: 16, defaultColor: '#B5602C' },
+    { key: 'institute',  label: 'Institute',      defaultSize: 14, defaultColor: '#5B6472' },
+    { key: 'branch',     label: 'Branch',         defaultSize: 12, defaultColor: '#5B6472' },
+    { key: 'enrollment', label: 'Enrollment No.', defaultSize: 12, defaultColor: '#5B6472' }
+  ],
+  emptyText: 'No rankings yet. Teacher coordinators add them with the "Add student ranking" link after they log in.',
+  countText: certificates => {
+    const eventCount = new Set(certificates.map(c => c.event)).size;
+    return certificates.length + ' winner(s) in ' + eventCount + ' event(s).';
+  },
+  problemText: ({ problems }) => problems.length
+    ? 'Skipped because the receipt no longer matches exactly one registration: ' + problems.join('; ') + '. Ask the teacher coordinator to choose again.'
+    : '',
+  filePrefix: 'Technostream_Ranking'
+});
+
+/* ---------------- Tabs ---------------- */
+const ADMIN_TABS = {
+  reports: { tab: document.getElementById('reportsTab'), pane: document.getElementById('reportsPane') },
+  certs: { tab: document.getElementById('certsTab'), pane: document.getElementById('certsPane'), onOpen: studentCoordinatorPane.load },
+  ranking: { tab: document.getElementById('rankingTab'), pane: document.getElementById('rankingPane'), onOpen: rankingPane.load }
+};
+
+function showAdminTab(activeName){
+  Object.entries(ADMIN_TABS).forEach(([name, { tab, pane }]) => {
+    const isActive = name === activeName;
+    tab.classList.toggle('active', isActive);
+    tab.setAttribute('aria-selected', String(isActive));
+    pane.hidden = !isActive;
   });
 }
 
-certCanvas.addEventListener('pointerdown', e => {
-  const point = templatePoint(e);
-  if(certPlacingKey){
-    certDraggingKey = certPlacingKey;
-    certSettings[certPlacingKey].position = point;
-    certPlacingKey = null;
-  } else {
-    certDraggingKey = certFieldAt(point)?.key || null;
-  }
-  if(!certDraggingKey) return;
-  certCanvas.setPointerCapture(e.pointerId); // keeps the drag alive outside the preview
-  refreshCertDesigner();
-});
-
-certCanvas.addEventListener('pointermove', e => {
-  const point = templatePoint(e);
-  if(certDraggingKey){
-    certSettings[certDraggingKey].position = point;
-    redrawCertPreview();
-    return;
-  }
-  certCanvas.style.cursor = certPlacingKey ? 'crosshair' : certFieldAt(point) ? 'grab' : 'default';
-});
-
-['pointerup', 'pointercancel'].forEach(type => {
-  certCanvas.addEventListener(type, () => { certDraggingKey = null; });
-});
-
-/* ---- PDF ---- */
-function drawPdfQr(doc, coordinator){
-  const box = certQrBox();
-  doc.setFillColor('#FFFFFF');
-  doc.rect(box.x, box.y, box.size, box.size, 'F');
-  doc.setFillColor('#000000');
-  forEachQrRun(certVerifyUrl(coordinator), box, (...rect) => doc.rect(...rect, 'F'));
-}
-
-function drawPdfField(doc, field, coordinator){
-  if(field.isQr){ drawPdfQr(doc, coordinator); return; }
-  const { position, size, color } = certSettings[field.key];
-  doc.setFont('helvetica', certFontStyle.value);
-  doc.setFontSize(size);
-  doc.setTextColor(color);
-  doc.text(coordinator[field.key], position.x, position.y, { align: 'center', baseline: 'middle' });
-}
-
-function buildCertificatesPdf(coordinators){
-  if(certSettings.qr.enabled && typeof qrcode !== 'function'){
-    throw new Error('the QR code library did not load. Check your internet connection and refresh.');
-  }
-  const { jsPDF } = window.jspdf;
-  const { width, height, dataUrl } = certTemplate;
-  const orientation = width >= height ? 'landscape' : 'portrait';
-  const doc = new jsPDF({ unit: 'pt', format: [width, height], orientation });
-
-  coordinators.forEach((coordinator, i) => {
-    if(i > 0) doc.addPage([width, height], orientation);
-    doc.addImage(dataUrl, 'JPEG', 0, 0, width, height, 'certificate-template'); // the alias stores the image once
-    placedCertFields().forEach(field => drawPdfField(doc, field, coordinator));
+Object.entries(ADMIN_TABS).forEach(([name, { tab, onOpen }]) => {
+  tab.addEventListener('click', () => {
+    showAdminTab(name);
+    onOpen?.();
   });
-  return doc;
-}
-
-certGenerateBtn.addEventListener('click', async () => {
-  const coordinators = selectedCoordinators();
-  const eventName = certEventFilter.value || 'All_Events';
-
-  certGenerating = true;
-  updateCertGenerateButton();
-  setStatus(certStatus, 'Generating ' + coordinators.length + ' certificate(s)…');
-  await new Promise(resolve => setTimeout(resolve)); // let the status appear before the heavy work
-
-  try {
-    const safeName = eventName.replace(/[^a-z0-9]+/gi, '_');
-    buildCertificatesPdf(coordinators).save('Technostream_Student_Coordinators_' + safeName + '_Certificates.pdf');
-    setStatus(certStatus, 'Done. ' + coordinators.length + ' certificate(s) generated.', 'ok');
-  } catch(err){
-    console.error(err);
-    setStatus(certStatus, 'Could not generate certificates: ' + err.message, 'err');
-  } finally {
-    certGenerating = false;
-    updateCertGenerateButton();
-  }
 });
-
-certFieldList.append(...CERT_FIELDS.map(createCertFieldRow));
-refreshCertDesigner();
 </script>
 </body>
 </html>

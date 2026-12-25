@@ -132,6 +132,15 @@ main{padding:56px 0 80px;}
 .teacher-note{padding:18px; font-size:13.5px; color:var(--text-mute);}
 .teacher-note.err{color:#C62828;}
 
+/* ---- teacher view: student ranking ---- */
+.ranking-link{background:none; border:none; margin-top:4px; padding:4px 0; font-size:13.5px; font-weight:600; color:var(--copper); text-decoration:underline;}
+.ranking-link:hover{color:var(--copper-bright);}
+.ranking-panel{border-bottom:1px solid #DED5BE;}
+.ranking-panel[hidden]{display:none;}
+.ranking-form{padding:18px;}
+.ranking-fields{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; margin-bottom:14px;}
+@media (max-width:720px){ .ranking-fields{grid-template-columns:minmax(0,1fr);} }
+
 /* ---- certificate panel ---- */
 .cert-panel{display:grid; grid-template-columns:420px 1fr; gap:24px; margin-top:22px; align-items:start;}
 .cert-controls{display:flex; flex-direction:column; gap:14px;}
@@ -748,7 +757,11 @@ function showTeacherTab(tab){
   teacherCertsPane.style.display = isReports ? 'none' : 'block';
   teacherPaneTitle.textContent = isReports ? 'Assigned event reports' : 'Generate certificates';
 }
-teacherTabReports.addEventListener('click', () => { showTeacherTab('reports'); renderTeacherEvents(); });
+teacherTabReports.addEventListener('click', () => {
+  showTeacherTab('reports');
+  // Refreshing the list would discard a ranking that is not saved yet.
+  if(!teacherReportsPane.querySelector('form[data-unsaved]')) renderTeacherEvents();
+});
 teacherTabCerts.addEventListener('click', () => showTeacherTab('certs'));
 
 function populateCertEventSelect(){
@@ -808,6 +821,7 @@ function renderTeacherEvents(){
         <div>
           <h4>${escapeHtml(eventTitle)}</h4>
           <div class="count">Loading registrations…</div>
+          <button type="button" class="ranking-link" aria-expanded="false">Add student ranking</button>
         </div>
         <div class="teacher-event-actions">
           <button type="button" class="dl-btn" data-action="report" disabled>Registration list PDF ▸</button>
@@ -816,6 +830,7 @@ function renderTeacherEvents(){
             : ''}
         </div>
       </div>
+      <div class="ranking-panel" hidden></div>
       <div class="teacher-table-wrap"><div class="teacher-note">Loading registered students…</div></div>
     `;
     list.appendChild(block);
@@ -824,7 +839,10 @@ function renderTeacherEvents(){
     const dlBtn = block.querySelector('[data-action="report"]');
     const evalBtn = block.querySelector('[data-action="evaluation"]');
     const wrap = block.querySelector('.teacher-table-wrap');
+    const rankingLink = block.querySelector('.ranking-link');
+    const rankingPanel = block.querySelector('.ranking-panel');
     dlBtn.addEventListener('click', () => downloadTeacherEventPDF(eventTitle));
+    rankingLink.addEventListener('click', () => toggleRankingPanel(eventTitle, rankingLink, rankingPanel));
     if(evalBtn) evalBtn.addEventListener('click', () => downloadEvaluationSheets([eventTitle], evalBtn));
 
     fetchTeacherEventRows(eventTitle)
@@ -895,6 +913,140 @@ document.getElementById('teacherCombinedBtn').addEventListener('click', async ()
   }
   doc.save('Technostream_MyEvents_Combined_Report.pdf');
 });
+
+/* ---------------- Event rankings ----------------
+   A rank is given to a registration (receipt number), so names cannot be
+   misspelt and every member of a winning team gets a certificate.
+---------------------------------------------------*/
+const RANKS = ['First', 'Second', 'Third']; // must match RANKS in Code.gs; shown as Rank-1, Rank-2, Rank-3
+
+/** Opens or closes an event's ranking form, loading it the first time. */
+async function toggleRankingPanel(eventTitle, link, panel){
+  panel.hidden = !panel.hidden;
+  link.setAttribute('aria-expanded', String(!panel.hidden));
+  if(panel.hidden || panel.dataset.loading || panel.querySelector('form')) return;
+
+  panel.dataset.loading = 'true';
+  panel.innerHTML = '<div class="teacher-note">Loading registered students…</div>';
+  const note = panel.firstElementChild;
+  try {
+    const data = await fetchEventRankings(eventTitle);
+    if(data.entries.length === 0) note.textContent = 'No students have registered for this event yet.';
+    else note.replaceWith(createRankingForm(eventTitle, data));
+  } catch(err){
+    note.textContent = 'Could not load the ranking: ' + err.message;
+    note.classList.add('err');
+  } finally {
+    delete panel.dataset.loading;
+  }
+}
+
+async function fetchEventRankings(eventTitle){
+  const query = new URLSearchParams({
+    action: 'eventRankings', event: eventTitle, name: session.name, password: session.password
+  });
+  const res = await fetch(SHEET_WEB_APP_URL + '?' + query, { cache: 'no-store' });
+  const data = await res.json();
+  if(data.status !== 'ok') throw new Error(data.message || 'The backend refused the request.');
+  if(!Array.isArray(data.entries)){
+    // An older backend answers unknown actions with a plain "ok" and no entries.
+    throw new Error('The backend is not updated for rankings yet. Ask your admin to deploy the new Code.gs.');
+  }
+  return data;
+}
+
+async function saveEventRankings(eventTitle, receipts){
+  const res = await fetch(SHEET_WEB_APP_URL, {
+    method: 'POST',
+    body: new URLSearchParams({
+      action: 'saveRankings', event: eventTitle, name: session.name, password: session.password, ...receipts
+    })
+  });
+  const data = await res.json();
+  if(data.status !== 'ok' || !data.saved) throw new Error(data.message || 'The backend refused the request.');
+  return data;
+}
+
+function createRankingForm(eventTitle, { entries, receipts, savedBy, savedAt }){
+  const form = document.createElement('form');
+  form.className = 'ranking-form';
+  form.innerHTML = `
+    <div class="ranking-fields">
+      ${RANKS.map((rank, i) => `<div class="field"><label>Rank-${i + 1}<select name="${rank}"></select></label></div>`).join('')}
+    </div>
+    <div class="submit-row">
+      <button type="submit" class="cta-btn">Save ranking ▸</button>
+      <span class="form-status" role="status"></span>
+    </div>`;
+
+  const selects = [...form.querySelectorAll('select')];
+  const saveBtn = form.querySelector('button');
+  const status = form.querySelector('.form-status');
+  const showStatus = (text, type = '') => {
+    status.textContent = text;
+    status.className = ('form-status ' + type).trim();
+  };
+  const showSaved = (by, at) => showStatus('Saved by ' + by + ' on ' + at + '.', 'ok');
+
+  selects.forEach(select => {
+    select.replaceChildren(new Option('Not decided', ''), ...entries.map(rankingOption));
+    select.value = receipts[select.name] || '';
+  });
+
+  // Nothing is selected when the saved registration has since been removed from the sheet.
+  const removedRanks = selects.filter(select => select.selectedIndex === -1);
+  removedRanks.forEach(select => { select.value = ''; });
+  preventRepeatedChoice(selects);
+
+  if(removedRanks.length){
+    showStatus('No longer registered: ' + removedRanks.map(select => 'Rank-' + (RANKS.indexOf(select.name) + 1)).join(', ') + '. Choose again and save.', 'err');
+  } else if(savedAt){
+    showSaved(savedBy, savedAt);
+  }
+
+  form.addEventListener('change', () => {
+    form.dataset.unsaved = 'true';
+    preventRepeatedChoice(selects);
+    showStatus('Not saved yet.');
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const chosen = Object.fromEntries(selects.map(select => [select.name, select.value]));
+    const controls = [...selects, saveBtn];
+    controls.forEach(control => { control.disabled = true; });
+    showStatus('Saving…');
+    try {
+      const saved = await saveEventRankings(eventTitle, chosen);
+      delete form.dataset.unsaved;
+      showSaved(saved.savedBy, saved.savedAt);
+    } catch(err){
+      showStatus('Could not save: ' + err.message, 'err');
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  });
+  return form;
+}
+
+function rankingOption({ receipt, names, institute }){
+  const label = names.join(', ') + ' (' + [receipt || 'no receipt number', institute].filter(Boolean).join(', ') + ')';
+  const option = new Option(label, receipt);
+  // A registration without a receipt number cannot be identified, so it cannot be ranked.
+  option.dataset.unusable = receipt ? '' : 'true';
+  option.disabled = !receipt;
+  return option;
+}
+
+/** Greys out an entry in the other lists once it has a rank. */
+function preventRepeatedChoice(selects){
+  selects.forEach(select => {
+    const takenElsewhere = selects.filter(other => other !== select).map(other => other.value).filter(Boolean);
+    [...select.options].forEach(option => {
+      option.disabled = Boolean(option.dataset.unusable) || takenElsewhere.includes(option.value);
+    });
+  });
+}
 
 /* ---------------- Certificate generation ---------------- */
 const CERT_FIELDS = [
