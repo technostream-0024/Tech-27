@@ -159,7 +159,7 @@ main{padding:56px 0 80px;}
         <button type="submit" id="loginBtn">Log in</button>
       </form>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="security-note">*******************************************************</p>
+      <p class="security-note">************************************************</p>
     </div>
   </div>
 
@@ -174,6 +174,7 @@ main{padding:56px 0 80px;}
         <button type="button" class="tab-btn active" role="tab" id="reportsTab" aria-controls="reportsPane" aria-selected="true">Reports</button>
         <button type="button" class="tab-btn" role="tab" id="certsTab" aria-controls="certsPane" aria-selected="false">Student coordinator certificates</button>
         <button type="button" class="tab-btn" role="tab" id="rankingTab" aria-controls="rankingPane" aria-selected="false">Certificate of Ranking</button>
+        <button type="button" class="tab-btn" role="tab" id="participantTab" aria-controls="participantPane" aria-selected="false">Participant Certificates</button>
       </div>
 
       <div id="reportsPane" role="tabpanel" aria-labelledby="reportsTab">
@@ -199,6 +200,7 @@ main{padding:56px 0 80px;}
 
       <div id="certsPane" role="tabpanel" aria-labelledby="certsTab" hidden></div>
       <div id="rankingPane" role="tabpanel" aria-labelledby="rankingTab" hidden></div>
+      <div id="participantPane" role="tabpanel" aria-labelledby="participantTab" hidden></div>
     </div>
   </div>
 
@@ -344,6 +346,7 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   adminKeyValue = '';
   studentCoordinatorPane.reset();
   rankingPane.reset();
+  participantPane.reset();
   showAdminTab('reports');
   document.getElementById('adminKey').value = '';
   dashboardView.style.display = 'none';
@@ -629,8 +632,9 @@ function forEachQrRun(text, box, fillRect){
  *   countText   (certificates) => summary shown above the list
  *   problemText (data) => message about entries the backend skipped, or ''
  *   filePrefix  start of the PDF's file name
+ *   eventRequired  true to make one event at a time, without an "All events" choice
  */
-function createCertificatePane(pane, { action, columns, fields, emptyText, countText, problemText, filePrefix }){
+function createCertificatePane(pane, { action, columns, fields, emptyText, countText, problemText, filePrefix, eventRequired = false }){
   pane.append(document.getElementById('certPaneTemplate').content.cloneNode(true));
   const part = name => pane.querySelector(`[data-part="${name}"]`);
 
@@ -709,13 +713,14 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
   function renderEventFilter(){
     const previous = eventFilter.value;
     const events = [...new Set(certificates.map(c => c.event))].sort();
-    eventFilter.replaceChildren(new Option('All events', ''), ...events.map(event => new Option(event, event)));
+    eventFilter.replaceChildren(new Option(eventRequired ? 'Select event' : 'All events', ''), ...events.map(event => new Option(event, event)));
     if(events.includes(previous)) eventFilter.value = previous;
   }
 
   function selectedCertificates(){
     const event = eventFilter.value;
-    return event ? certificates.filter(c => c.event === event) : certificates;
+    if(!event) return eventRequired ? [] : certificates;
+    return certificates.filter(c => c.event === event);
   }
 
   function listRow(certificate){
@@ -1083,11 +1088,49 @@ const rankingPane = createCertificatePane(document.getElementById('rankingPane')
   filePrefix: 'Technostream_Ranking'
 });
 
+/* Every student in the Registrations sheet, team members included. */
+const participantPane = createCertificatePane(document.getElementById('participantPane'), {
+  action: 'participantCertificates',
+  eventRequired: true,
+  columns: [
+    ['name', 'Name'], ['institute', 'Institute'], ['branch', 'Branch'], ['receipt', 'Receipt No'], ['event', 'Event']
+  ],
+  fields: [
+    { key: 'name',       label: 'Participant Name', required: true, defaultSize: 30, defaultColor: '#0B1F3A' },
+    { key: 'institute',  label: 'Institute',        defaultSize: 14, defaultColor: '#5B6472' },
+    { key: 'event',      label: 'Event Name',       defaultSize: 16, defaultColor: '#B5602C' },
+    { key: 'branch',     label: 'Branch',           defaultSize: 12, defaultColor: '#5B6472' },
+    { key: 'enrollment', label: 'Enrollment No.',   defaultSize: 12, defaultColor: '#5B6472' }
+  ],
+  emptyText: 'No registrations yet.',
+  countText: certificates => {
+    const eventCount = new Set(certificates.map(c => c.event)).size;
+    return certificates.length + ' participant(s) in ' + eventCount + ' event(s). Select an event to see its list.';
+  },
+  problemText: participantProblems,
+  filePrefix: 'Technostream_Participants'
+});
+
+/** Registrations that would be left out of an event's PDF, or printed with an old event name. */
+function participantProblems({ certificates, incompleteRows }){
+  const problems = [];
+  if(incompleteRows.length){
+    problems.push('Skipped sheet row(s) ' + incompleteRows.join(', ') + ' because the name or event is empty.');
+  }
+  const unknownEvents = [...new Set(certificates.map(c => c.event))].filter(event => !officialEventTitles.has(event));
+  if(unknownEvents.length){
+    problems.push('Listed separately because the event name differs from the site: ' + unknownEvents.join('; ') +
+      '. Correct it in the Registrations sheet, then click "Reload list".');
+  }
+  return problems.join(' ');
+}
+
 /* ---------------- Tabs ---------------- */
 const ADMIN_TABS = {
   reports: { tab: document.getElementById('reportsTab'), pane: document.getElementById('reportsPane') },
   certs: { tab: document.getElementById('certsTab'), pane: document.getElementById('certsPane'), onOpen: studentCoordinatorPane.load },
-  ranking: { tab: document.getElementById('rankingTab'), pane: document.getElementById('rankingPane'), onOpen: rankingPane.load }
+  ranking: { tab: document.getElementById('rankingTab'), pane: document.getElementById('rankingPane'), onOpen: rankingPane.load },
+  participants: { tab: document.getElementById('participantTab'), pane: document.getElementById('participantPane'), onOpen: participantPane.load }
 };
 
 function showAdminTab(activeName){
