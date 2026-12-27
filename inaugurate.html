@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inauguration | Technostream-2027</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif;background:#07112b;color:#fff}
+  .stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;background:radial-gradient(circle at 50% 35%,#1c356f,#07112b 70%)}
+  .trust{font-size:clamp(12px,1.8vw,20px);opacity:.8}
+  .inst{font-size:clamp(18px,3vw,34px);margin:6px 0 3vh}
+  h1{font-size:clamp(36px,9vw,110px);color:#ffd45a;letter-spacing:2px;text-shadow:0 0 30px rgba(255,212,90,.5)}
+  .sub{font-size:clamp(15px,2.4vw,28px);margin-top:6px}
+
+  /* ribbon */
+  .ribbon{position:relative;width:100%;height:90px;margin:4vh 0}
+  .half{position:absolute;top:30px;height:30px;width:52%;background:linear-gradient(#ff4b5c,#b30016);transition:transform 1.4s ease-in,opacity 1.4s}
+  .left{left:0;transform-origin:left center}
+  .right{right:0;transform-origin:right center}
+  .bow{position:absolute;left:50%;top:45px;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:#d4001c;border:6px double #ffd45a;transition:transform .8s,opacity .8s}
+  .cut .left{transform:rotate(24deg);opacity:0}
+  .cut .right{transform:rotate(-24deg);opacity:0}
+  .cut .bow{transform:translate(-50%,120%) scale(.4);opacity:0}
+
+  button{font:bold clamp(18px,2.6vw,30px) Georgia,serif;padding:18px 44px;border:0;border-radius:60px;background:#ffd45a;color:#07112b;cursor:pointer;animation:pulse 1.6s infinite}
+  button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+  @keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,212,90,0)}0%,100%{box-shadow:0 0 0 0 rgba(255,212,90,.6)}}
+
+  .overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;background:rgba(7,17,43,.94);z-index:2}
+  .count{font-size:min(45vw,45vh);color:#ffd45a}
+  .msg{font-size:clamp(26px,5vw,64px);color:#ffd45a;line-height:1.4}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:tw 2s infinite alternate}
+  @keyframes tw{from{opacity:.1}to{opacity:.9}}
+  h1{animation:glow 1.8s ease-in-out infinite alternate}
+  @keyframes glow{to{text-shadow:0 0 60px #ffae00,0 0 20px #fff3c0;transform:scale(1.03)}}
+  .tag{font-size:clamp(16px,2.6vw,30px);font-style:italic;color:#4be1ff;margin-top:14px}
+  .count{animation:zoom 1s ease-out}
+  .msg{animation:zoom .9s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes zoom{from{transform:scale(.2);opacity:0}}
+  @media (max-height:600px){.ribbon{margin:1vh 0}h1{font-size:min(8vw,14vh)}}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="trust">Shri Shivaji Shikshan Sanstha, Amravati</div>
+  <div class="inst">Dr. Panjabrao Deshmukh Polytechnic, Amravati</div>
+  <h1>TECHNOSTREAM-2027</h1>
+  <div class="sub">State Level Technical Events &bull; 7th January 2027</div>
+  <div class="tag">&#9889; Innovate &bull; Compete &bull; Conquer &#128640;</div>
+  <div class="ribbon" aria-hidden="true">
+    <div class="half left"></div><div class="half right"></div><div class="bow"></div>
+  </div>
+  <button id="go">&#9986; Inaugurate Website</button>
+</main>
+<div class="overlay" id="overlay" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+
+<script>
+const SITE = "https://technostream-0024.github.io/Tech-27/";
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let audio;
+
+function tone(freq, start, len){
+  if(!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + start;
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.25, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + len);
+}
+
+function drumroll(){
+  for(let i = 0; i < 26; i++) tone(110 + (i % 2) * 20, i * 0.06, 0.08);
+}
+
+function confetti(){
+  const c = $("fx"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ["#ffd45a","#ff4b5c","#4be1ff","#7dff8a","#fff"];
+  const bits = Array.from({length:260}, () => ({
+    x:Math.random()*c.width, y:-Math.random()*c.height,
+    s:5+Math.random()*8, v:2+Math.random()*4, d:Math.random()*2-1,
+    c:colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const sparks = [];
+  function burst(){
+    const bx = c.width*(0.1+Math.random()*0.8), by = c.height*(0.1+Math.random()*0.5);
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    for(let i = 0; i < 90; i++){
+      const a = Math.random()*Math.PI*2, v = 1+Math.random()*6;
+      sparks.push({x:bx, y:by, dx:Math.cos(a)*v, dy:Math.sin(a)*v, life:70, c:col});
+    }
+    tone(180,0,.25);
+  }
+  burst();
+  const timer = setInterval(burst, 600);
+  setTimeout(() => clearInterval(timer), 6000);
+  (function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    bits.forEach(b => {
+      b.y += b.v; b.x += b.d;
+      if(b.y > c.height) b.y = -10;
+      x.globalAlpha = 1; x.fillStyle = b.c; x.fillRect(b.x,b.y,b.s,b.s*0.6);
+    });
+    for(let i = sparks.length-1; i >= 0; i--){
+      const p = sparks[i];
+      p.x += p.dx; p.y += p.dy; p.dy += 0.06; p.life--;
+      if(p.life <= 0){ sparks.splice(i,1); continue; }
+      x.globalAlpha = p.life/70; x.fillStyle = p.c;
+      x.beginPath(); x.arc(p.x,p.y,3,0,7); x.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+}
+
+for(let i = 0; i < 110; i++){
+  const st = document.createElement("span"), z = 1+Math.random()*3;
+  st.className = "star";
+  st.style.cssText = "left:"+Math.random()*100+"%;top:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;animation-delay:"+Math.random()*2+"s";
+  $("stage").prepend(st);
+}
+
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  try { document.documentElement.requestFullscreen().catch(()=>{}); } catch(e) {}
+
+  $("stage").classList.add("cut");
+  tone(880,0,.4);
+  await wait(1600);
+
+  const o = $("overlay");
+  o.style.display = "flex";
+  o.innerHTML = '<div class="msg">&#129345; The Auspicious Moment is Here!<br>Unveiling TECHNOSTREAM-2027</div>';
+  drumroll();
+  await wait(2000);
+  for(let n = 5; n >= 1; n--){
+    o.innerHTML = '<div class="count">' + n + '</div>';
+    tone(520,0,.3);
+    await wait(1000);
+  }
+  o.innerHTML = '<div class="msg">&#127881; TECHNOSTREAM-2027 &#127881;<br>Website is now LIVE! &#128640;<br>Let the Innovation Begin!</div>';
+  [523,659,784,1047].forEach((f,i) => tone(f, i*0.18, 0.9));
+  confetti();
+  await wait(7000);
+  location.href = SITE;
+});
+
+// Pressing Back from the website resets the page for another rehearsal
+addEventListener("pageshow", e => { if(e.persisted) location.reload(); });
+$("go").focus();
+</script>
+</body>
+</html>
