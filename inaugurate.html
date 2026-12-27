@@ -40,6 +40,18 @@
   @keyframes zoom{from{transform:scale(.2);opacity:0}}
   @media (max-height:600px){.ribbon{margin:1vh 0}h1{font-size:min(8vw,14vh)}}
   canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
+  /* fill the whole screen */
+  .stage{justify-content:space-evenly;padding:3vh 2vw}
+  .trust{font-size:min(2.6vw,4.4vh)}
+  .inst{font-size:min(5vw,8.5vh);font-weight:bold;margin:0}
+  h1{font-size:min(8.4vw,17vh);white-space:nowrap}
+  .sub{font-size:min(3vw,5vh)}
+  .tag{font-size:min(3vw,5vh);margin:0}
+  .ribbon{margin:0;flex:none}
+  #go{font-size:min(3.4vw,5.5vh);padding:2.6vh 4vw}
+  @media (orientation:portrait){.trust{font-size:3.5vw}.inst{font-size:6.5vw}.sub,.tag{font-size:5vw}h1{font-size:9vw}#go{font-size:5vw}}
+  #full{position:fixed;top:10px;right:10px;z-index:4;animation:none;font-size:15px;padding:8px 14px;opacity:.6}
+  :fullscreen #full{display:none}
 </style>
 </head>
 <body>
@@ -56,6 +68,7 @@
 </main>
 <div class="overlay" id="overlay" aria-live="polite"></div>
 <canvas id="fx"></canvas>
+<button id="full" onclick="document.documentElement.requestFullscreen()">&#9974; Full Screen</button>
 
 <script>
 const SITE = "https://technostream-0024.github.io/Tech-27/";
