@@ -95,6 +95,7 @@ main{padding:56px 0 80px;}
 [hidden]{display:none !important;}
 .cert-toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:22px 0 14px;}
 .cert-modes{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.cert-modes [data-mode="both"]{grid-column:1 / -1;}
 .cert-toolbar .form-status{flex:1 1 260px;}
 .outline-btn{font-family:'IBM Plex Mono'; font-size:12px; color:var(--copper); background:#fff; border:1px solid var(--copper); padding:8px 14px; border-radius:2px; text-decoration:none;}
 .outline-btn:hover{background:rgba(181,96,44,0.08);}
@@ -160,7 +161,7 @@ main{padding:56px 0 80px;}
         <button type="submit" id="loginBtn">Log in</button>
       </form>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="security-note">**************************************************</p>
+      <p class="security-note">This key is checked against the value stored in your Google Apps Script's Script Properties, not against anything stored in this page — so it isn't visible by viewing the page source. Still, treat it like a shared password: only give it to trusted coordinators, and note that this is a lightweight access gate suited to an internal college event, not a full user-account login system.</p>
     </div>
   </div>
 
@@ -229,6 +230,7 @@ main{padding:56px 0 80px;}
       <div class="cert-modes" data-part="modeButtons" role="group" aria-label="Print certificates by" hidden>
         <button type="button" class="tab-btn" data-mode="event">Event-wise</button>
         <button type="button" class="tab-btn" data-mode="date">Date-wise</button>
+        <button type="button" class="tab-btn" data-mode="both">Date-wise &amp; Event-wise</button>
       </div>
 
       <label class="field" data-part="dateField" hidden>
@@ -567,6 +569,14 @@ const CERT_QR_PERCENT = { min: 8, max: 30 }; // of the template's longer side
 const CERT_QR_QUIET_ZONE = 4; // blank modules scanners need around the code
 const CERT_PREVIEW_MAX_WIDTH = 720;
 const CERT_GRAB_RADIUS = 16;
+/* Ways to pick certificates in a dateWise tab. A required filter must be chosen before anything is listed. */
+const CERT_PRINT_MODES = {
+  event: { hasDateFilter: false, dateRequired: false, eventRequired: true },
+  date:  { hasDateFilter: true,  dateRequired: true,  eventRequired: false },
+  both:  { hasDateFilter: true,  dateRequired: false, eventRequired: false }
+};
+const CERT_ALL_EVENTS_MODE = { hasDateFilter: false, dateRequired: false, eventRequired: false }; // tabs without dateWise
+
 const CERT_QR_FIELD = { key: 'qr', label: 'Verification QR', defaultSize: 11, isQr: true, defaultOn: true };
 
 const officialEventTitles = new Set(Object.values(EVENTS).map(ev => ev.title));
@@ -650,8 +660,8 @@ function forEachQrRun(text, box, fillRect){
  *   countText   (certificates) => summary shown above the list
  *   problemText (data) => message about entries the backend skipped, or ''
  *   filePrefix  start of the PDF's file name
- *   dateWise    true to add Event-wise and Date-wise buttons; the PDF is then
- *               always for one event, or for one registration date
+ *   dateWise    true to add Event-wise, Date-wise and combined buttons, for
+ *               certificates that have registeredOn (see CERT_PRINT_MODES)
  */
 function createCertificatePane(pane, { action, columns, fields, emptyText, countText, problemText, filePrefix, dateWise = false }){
   pane.append(document.getElementById('certPaneTemplate').content.cloneNode(true));
@@ -663,7 +673,6 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
   const listWrap = part('listWrap');
   const listBody = part('listBody');
   const modeButtons = [...part('modeButtons').children];
-  const dateField = part('dateField');
   const dateFilter = part('dateFilter');
   const eventFilter = part('eventFilter');
   const templateInput = part('templateInput');
@@ -686,7 +695,7 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
 
   let certificates = [];
   let latestRequest = 0;
-  let printMode = 'event'; // or 'date'
+  let printMode = CERT_ALL_EVENTS_MODE;
   let template = null;  // { image, dataUrl, width, height }
   let scale = 1;        // preview pixels per template pixel
   let placingKey = null;
@@ -727,20 +736,18 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
     reloadBtn.disabled = false;
     sheetLink.hidden = true;
     setStatus(listStatus, '');
-    setStatus(generateStatus, '');
     renderFilters();
   }
 
   /* ---- Filters ---- */
-  function setPrintMode(mode){
-    printMode = mode;
-    dateField.hidden = mode !== 'date';
+  function setPrintMode(name){
+    printMode = CERT_PRINT_MODES[name];
+    part('dateField').hidden = !printMode.hasDateFilter;
     modeButtons.forEach(button => {
-      const isActive = button.dataset.mode === mode;
+      const isActive = button.dataset.mode === name;
       button.classList.toggle('active', isActive);
       button.setAttribute('aria-pressed', String(isActive));
     });
-    setStatus(generateStatus, '');
     renderFilters();
   }
 
@@ -763,28 +770,32 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
       if(registeredOn) counts.set(registeredOn, (counts.get(registeredOn) || 0) + 1);
     });
     const newestFirst = [...counts.keys()].sort().reverse();
-    setFilterOptions(dateFilter, 'Select date',
+    setFilterOptions(dateFilter, printMode.dateRequired ? 'Select date' : 'All dates',
       newestFirst.map(date => new Option(formatDay(date) + ', ' + counts.get(date) + ' participant(s)', date)));
   }
 
   function renderEventFilter(){
-    const events = [...new Set(certificatesInMode().map(c => c.event))].sort();
-    const eventRequired = dateWise && printMode === 'event';
-    setFilterOptions(eventFilter, eventRequired ? 'Select event' : 'All events', events.map(event => new Option(event, event)));
+    const events = [...new Set(certificatesOnDate().map(c => c.event))].sort();
+    setFilterOptions(eventFilter, printMode.eventRequired ? 'Select event' : 'All events', events.map(event => new Option(event, event)));
   }
 
-  /** Every certificate, or in Date-wise only the chosen day's, grouped by event. */
-  function certificatesInMode(){
-    if(printMode !== 'date') return certificates;
-    const date = dateFilter.value;
-    if(!date) return [];
-    return certificates.filter(c => c.registeredOn === date).sort((a, b) => a.event.localeCompare(b.event));
+  function selectedDate(){
+    return printMode.hasDateFilter ? dateFilter.value : '';
   }
 
+  /** Certificates for the chosen registration date, or every certificate if the date is left open. */
+  function certificatesOnDate(){
+    const date = selectedDate();
+    if(date) return certificates.filter(c => c.registeredOn === date);
+    return printMode.dateRequired ? [] : certificates;
+  }
+
+  /** Certificates that match both filters. With dateWise they are grouped by event, ready to hand out. */
   function selectedCertificates(){
     const event = eventFilter.value;
-    if(event) return certificatesInMode().filter(c => c.event === event);
-    return dateWise && printMode === 'event' ? [] : certificatesInMode();
+    if(event) return certificatesOnDate().filter(c => c.event === event);
+    if(printMode.eventRequired) return [];
+    return dateWise ? [...certificatesOnDate()].sort((a, b) => a.event.localeCompare(b.event)) : certificatesOnDate();
   }
 
   function listRow(certificate){
@@ -807,6 +818,8 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
     const selected = selectedCertificates();
     listBody.replaceChildren(...selected.map(listRow));
     listWrap.hidden = selected.length === 0;
+    if(dateWise) generateBtn.textContent = 'Generate certificates PDF (' + selected.length + ') ▸';
+    setStatus(generateStatus, '');
     redrawPreview();
     updateGenerateButton();
   }
@@ -1037,7 +1050,7 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
   async function generatePdf(){
     const selected = selectedCertificates();
     const eventName = eventFilter.value || 'All_Events';
-    const datePart = printMode === 'date' ? '_Registered_' + dateFilter.value : '';
+    const datePart = selectedDate() ? '_Registered_' + selectedDate() : '';
 
     generating = true;
     updateGenerateButton();
@@ -1104,7 +1117,8 @@ function createCertificatePane(pane, { action, columns, fields, emptyText, count
   }));
   fieldList.append(...allFields.map(createFieldRow));
   part('modeButtons').hidden = !dateWise;
-  setPrintMode('event');
+  if(dateWise) setPrintMode('event');
+  else renderFilters();
   refreshDesigner();
   return { load, reset };
 }
@@ -1193,11 +1207,11 @@ function participantProblems({ certificates, incompleteRows }){
   }
   const undatedCount = certificates.filter(c => c.registeredOn === '').length;
   if(undatedCount){
-    problems.push(undatedCount + ' participant(s) have no valid Timestamp in the sheet, so they appear only in Event-wise.');
+    problems.push(undatedCount + ' participant(s) have no valid date in column A of the Registrations sheet, so they are left out when you choose a date.');
   }
   // An older backend does not send the date at all.
   if(certificates.some(c => c.registeredOn === undefined)){
-    problems.push('Date-wise needs the new Code.gs. Paste it into Apps Script and deploy it as a new version.');
+    problems.push('The date filter needs the new Code.gs. Paste it into Apps Script and deploy it as a new version.');
   }
   return problems.join(' ');
 }
